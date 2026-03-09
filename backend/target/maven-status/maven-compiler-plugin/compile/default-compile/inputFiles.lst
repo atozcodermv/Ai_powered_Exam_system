@@ -48,6 +48,7 @@ C:\Users\Home\OneDrive\Desktop\Exam_Portal_Project-main\backend\src\main\java\Ex
 C:\Users\Home\OneDrive\Desktop\Exam_Portal_Project-main\backend\src\main\java\ExamPortal\entities\StudentAnswer.java
 C:\Users\Home\OneDrive\Desktop\Exam_Portal_Project-main\backend\src\main\java\ExamPortal\utility\JwtUtils.java
 C:\Users\Home\OneDrive\Desktop\Exam_Portal_Project-main\backend\src\main\java\ExamPortal\chat\ChatEventType.java
+C:\Users\Home\OneDrive\Desktop\Exam_Portal_Project-main\backend\src\main\java\ExamPortal\entities\ChatConversationMessage.java
 C:\Users\Home\OneDrive\Desktop\Exam_Portal_Project-main\backend\src\main\java\ExamPortal\dto\VerifyRegistrationOtpRequestDto.java
 C:\Users\Home\OneDrive\Desktop\Exam_Portal_Project-main\backend\src\main\java\ExamPortal\repositories\AddressRepository.java
 C:\Users\Home\OneDrive\Desktop\Exam_Portal_Project-main\backend\src\main\java\ExamPortal\chat\ChatMessage.java
@@ -86,6 +87,7 @@ C:\Users\Home\OneDrive\Desktop\Exam_Portal_Project-main\backend\src\main\java\Ex
 C:\Users\Home\OneDrive\Desktop\Exam_Portal_Project-main\backend\src\main\java\ExamPortal\services\ChatMessagingService.java
 C:\Users\Home\OneDrive\Desktop\Exam_Portal_Project-main\backend\src\main\java\ExamPortal\services\ChatConversationService.java
 C:\Users\Home\OneDrive\Desktop\Exam_Portal_Project-main\backend\src\main\java\ExamPortal\dto\RegistrationOtpResponseDto.java
+C:\Users\Home\OneDrive\Desktop\Exam_Portal_Project-main\backend\src\main\java\ExamPortal\repositories\ChatConversationMessageRepository.java
 C:\Users\Home\OneDrive\Desktop\Exam_Portal_Project-main\backend\src\main\java\ExamPortal\entities\CommonApiResponse.java
 C:\Users\Home\OneDrive\Desktop\Exam_Portal_Project-main\backend\src\main\java\ExamPortal\config\CustomUserDetails.java
 C:\Users\Home\OneDrive\Desktop\Exam_Portal_Project-main\backend\src\main\java\ExamPortal\entities\Exam.java

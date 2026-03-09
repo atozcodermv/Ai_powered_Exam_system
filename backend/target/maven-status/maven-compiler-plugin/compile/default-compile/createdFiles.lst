@@ -52,6 +52,7 @@ ExamPortal\entities\Address.class
 ExamPortal\entities\User.class
 ExamPortal\dto\ChatReceiptRequestDto.class
 ExamPortal\repositories\AddressRepository.class
+ExamPortal\repositories\ChatConversationMessageRepository.class
 ExamPortal\entities\Question.class
 ExamPortal\services\impl\AddressServiceImpl.class
 ExamPortal\chat\ChatMessage.class
@@ -103,3 +104,4 @@ ExamPortal\exception\GradeSaveFailedException.class
 ExamPortal\services\StudentDoubtChatService.class
 ExamPortal\entities\AddExamRequest.class
 ExamPortal\dto\UserStatusUpdateRequestDto.class
+ExamPortal\entities\ChatConversationMessage.class
