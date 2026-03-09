@@ -60,6 +60,11 @@ public class ExamServiceImpl implements ExamService {
 		return this.examRepository.findByTeacherAndStatus(teacher, status);
 	}
 
+	@Override
+	public List<Exam> getAllExamsByTeacher(User teacher) {
+		return this.examRepository.findByTeacher(teacher);
+	}
+
 	public List<Exam> getExamsByGradeAndStartTimeGreaterThanAndStatus(Grade grade, String startTime, String status) {
 		return this.examRepository.findByGradeAndStartTimeGreaterThanAndStatus(grade, startTime, status);
 

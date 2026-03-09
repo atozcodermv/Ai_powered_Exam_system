@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import { ToastContainer, toast } from "react-toastify";
 import { config } from "../ConsantsFile/Constants";
@@ -9,28 +9,21 @@ const url = config.url.BASE_URL;
 const EvaluateDescriptiveQuestion = () => {
   const teacher = JSON.parse(sessionStorage.getItem("active-teacher"));
   const [exams, setExams] = useState([]);
+  const [submissionCounts, setSubmissionCounts] = useState({});
   const [selectedExam, setSelectedExam] = useState(null);
   const [submissions, setSubmissions] = useState([]);
   const [selectedSubmission, setSelectedSubmission] = useState(null);
   const [scores, setScores] = useState({});
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [examListLoading, setExamListLoading] = useState(false);
 
-  useEffect(() => {
-    const loadExams = async () => {
-      try {
-        const response = await axios.get(`${url}/descriptive/teacher/exams?teacherId=${teacher.id}`);
-        setExams(response.data.exams || []);
-      } catch (error) {
-        console.error(error);
-        toast.error("Unable to load descriptive exams.");
-      }
-    };
+  const fetchSubmissionData = useCallback(async (examId) => {
+    const response = await axios.get(`${url}/descriptive/evaluation/fetch?examId=${examId}`);
+    return response.data.submissions || [];
+  }, []);
 
-    loadExams();
-  }, [teacher.id]);
-
-  const loadSubmissions = async (exam) => {
+  const loadSubmissions = useCallback(async (exam) => {
     setSelectedExam(exam);
     setSelectedSubmission(null);
     setScores({});
@@ -49,7 +42,68 @@ const EvaluateDescriptiveQuestion = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  const loadExams = useCallback(async () => {
+    if (!teacher?.id) {
+      toast.error("Teacher details are missing.");
+      return;
+    }
+
+    setExamListLoading(true);
+    try {
+      const response = await axios.get(`${url}/descriptive/teacher/exams?teacherId=${teacher.id}`);
+      const fetchedExams = response.data.exams || [];
+      const sortedExams = [...fetchedExams].sort((left, right) => Number(right.startTime || 0) - Number(left.startTime || 0));
+      setExams(sortedExams);
+
+      if (sortedExams.length === 0) {
+        setSubmissionCounts({});
+        setSelectedExam(null);
+        setSelectedSubmission(null);
+        setSubmissions([]);
+        return;
+      }
+
+      const submissionEntries = await Promise.all(
+        sortedExams.map(async (exam) => {
+          try {
+            const examSubmissions = await fetchSubmissionData(exam.id);
+            const pendingSubmissions = examSubmissions.filter((submission) =>
+              (submission.questionEvaluations || []).some(
+                (item) => (item.evaluationStatus || "").toLowerCase() !== "evaluated"
+              )
+            );
+            return [exam.id, pendingSubmissions.length];
+          } catch (submissionError) {
+            console.error(submissionError);
+            return [exam.id, 0];
+          }
+        })
+      );
+
+      const nextSubmissionCounts = Object.fromEntries(submissionEntries);
+      setSubmissionCounts(nextSubmissionCounts);
+
+      const examWithSubmission = sortedExams.find((exam) => nextSubmissionCounts[exam.id] > 0);
+      if (examWithSubmission) {
+        await loadSubmissions(examWithSubmission);
+      } else {
+        setSelectedExam(null);
+        setSelectedSubmission(null);
+        setSubmissions([]);
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error("Unable to load descriptive exams.");
+    } finally {
+      setExamListLoading(false);
+    }
+  }, [fetchSubmissionData, loadSubmissions, teacher?.id]);
+
+  useEffect(() => {
+    loadExams();
+  }, [loadExams]);
 
   const selectSubmission = (submission) => {
     setSelectedSubmission(submission);
@@ -117,7 +171,7 @@ const EvaluateDescriptiveQuestion = () => {
       }
 
       toast.success(res.responseMessage || "Evaluation submitted successfully.");
-      await loadSubmissions(selectedExam);
+      await loadExams();
     } catch (error) {
       console.error(error);
       toast.error("It seems server is down");
@@ -157,19 +211,25 @@ const EvaluateDescriptiveQuestion = () => {
                       className={`descriptive-sidebar-item ${selectedExam?.id === exam.id ? "active" : ""}`}
                       onClick={() => loadSubmissions(exam)}
                     >
-                      <div className="fw-bold">{exam.name}</div>
+                      <div className="d-flex justify-content-between align-items-start gap-3">
+                        <div className="fw-bold">{exam.name}</div>
+                        <span className="descriptive-chip">
+                          {submissionCounts[exam.id] || 0} submitted
+                        </span>
+                      </div>
                       <div className="descriptive-muted small mt-1">{exam.course?.name}</div>
                       <div className="descriptive-muted small">{exam.grade?.name}</div>
                     </div>
                   ))}
-                  {exams.length === 0 ? <div className="descriptive-muted">No descriptive exams found.</div> : null}
+                  {examListLoading ? <div className="descriptive-muted">Loading descriptive exams...</div> : null}
+                  {exams.length === 0 ? <div className="descriptive-muted">No descriptive exams pending evaluation.</div> : null}
                 </div>
               </div>
             </div>
 
             <div className="col-lg-8">
               <div className="descriptive-card p-3 p-md-4">
-                {!selectedExam ? <div className="descriptive-muted">Choose an exam to view submissions.</div> : null}
+                {!selectedExam ? <div className="descriptive-muted">Choose an exam to view pending submissions.</div> : null}
                 {selectedExam && loading ? <div className="descriptive-muted">Loading submissions...</div> : null}
                 {selectedExam && !loading && submissions.length === 0 ? (
                   <div className="descriptive-muted">No student submissions available for this exam yet.</div>

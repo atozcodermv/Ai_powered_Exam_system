@@ -196,14 +196,20 @@ public class DescriptiveExamResource {
             return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
         }
 
-        List<Exam> exams = examService.getAllExamsByTeacherAndStatus(teacher, Constants.ActiveStatus.ACTIVE.value())
+        List<Exam> exams = examService.getAllExamsByTeacher(teacher)
                 .stream()
                 .filter(exam -> Constants.ExamType.DESCRIPTIVE.value().equalsIgnoreCase(exam.getExamType()))
+                .filter(exam -> hasPendingSubmissions(exam.getId()))
+                .sorted((left, right) -> Long.compare(parseEpoch(right.getStartTime()), parseEpoch(left.getStartTime())))
                 .collect(Collectors.toList());
+
+        exams.forEach(this::populateExamForResponse);
 
         response.setExams(exams);
         response.setSuccess(true);
-        response.setResponseMessage("Descriptive exams fetched successfully");
+        response.setResponseMessage(CollectionUtils.isEmpty(exams)
+                ? "No descriptive exam submissions found for this teacher"
+                : "Descriptive exams fetched successfully");
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
@@ -216,6 +222,8 @@ public class DescriptiveExamResource {
             response.setResponseMessage("Exam not found");
             return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
         }
+
+        populateExamForResponse(exam);
 
         List<DescriptiveAnswer> answers = descriptiveAnswerService.getAnswersByExam(examId);
         if (CollectionUtils.isEmpty(answers)) {
@@ -337,5 +345,27 @@ public class DescriptiveExamResource {
 
     private String now() {
         return String.valueOf(LocalDateTime.now().atZone(ZoneId.systemDefault()).toInstant().toEpochMilli());
+    }
+
+    private long parseEpoch(String value) {
+        try {
+            return Long.parseLong(value);
+        } catch (Exception exception) {
+            return 0L;
+        }
+    }
+
+    private void populateExamForResponse(Exam exam) {
+        exam.setDescriptiveQuestions(descriptiveQuestionService.getQuestionsByExam(exam));
+    }
+
+    private boolean hasPendingSubmissions(int examId) {
+        List<DescriptiveAnswer> answers = descriptiveAnswerService.getAnswersByExam(examId);
+        if (CollectionUtils.isEmpty(answers)) {
+            return false;
+        }
+
+        return answers.stream().anyMatch(answer ->
+                !Constants.EvaluationStatus.EVALUATED.value().equalsIgnoreCase(answer.getEvaluationStatus()));
     }
 }

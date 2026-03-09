@@ -22,6 +22,8 @@ public interface ExamService {
 	List<Exam> getAllExamsByCourseAndStatus(Course course, String status);
 	
 	List<Exam> getAllExamsByTeacherAndStatus(User teacher, String status);
+
+	List<Exam> getAllExamsByTeacher(User teacher);
 	
 	List<Exam> getExamsByGradeAndStartTimeGreaterThanAndStatus(Grade grade, String startTime, String status);	
 	
