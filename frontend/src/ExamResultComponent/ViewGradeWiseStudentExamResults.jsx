@@ -111,6 +111,13 @@ const ViewGradeWiseStudentExamResults = () => {
                       </td>
                       <td>
                         {(() => {
+                          if (result.resultStatus === "Pending" || result.evaluationStatus === "Pending") {
+                            return (
+                              <div>
+                                <b className="text-warning">Pending</b>
+                              </div>
+                            );
+                          }
                           if (result.resultStatus === "Pass") {
                             return (
                               <div>

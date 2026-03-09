@@ -27,6 +27,8 @@ public class ExamResult {
 
 	private String resultStatus; // Pass, Failed
 
+	private String evaluationStatus;
+
 	@ManyToOne
 	@JoinColumn(name = "exam_id")
 	private Exam exam;

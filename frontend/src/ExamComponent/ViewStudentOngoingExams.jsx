@@ -36,34 +36,11 @@ const ViewStudentOngoingExams = () => {
   };
 
   const attemptExam = (exam) => {
-    console.warn(exam);
-  // navigate("/exam/student/attempt", { state: exam });
-
-  {console.log('EXAM OBJECT')}
-  {console.log(exam)}; 
-
-  {console.log('Trying to fetch exam in Ongoing Exams ')}
-  {console.log(exam.examType)}; 
-
- 
-  // Determine which view to render based on the variableValue
-  switch (exam.examType) {
-    case 'Easy':
-      navigate("/exam/student/attempt", { state: exam });
-      break;
-    case 'Medium':
-      navigate("/exam/student/attemptSpell", { state: exam });
-      break;
-    case 'Hard':
-      navigate("/exam/student/attemptBlanks", { state: exam });
-      break;
-    case 'Pro':
-      navigate("/exam/student/attemptSpell", { state: exam });
-      break;
-    default:
-      navigate("/exam/student/attempt", { state: exam });
-  }
-
+    if (exam.examType === "DESCRIPTIVE") {
+      navigate("/exam/student/attempt-descriptive", { state: exam });
+      return;
+    }
+    navigate("/exam/student/attempt", { state: exam });
   };
 
   const formatDateFromEpoch = (epochTime) => {

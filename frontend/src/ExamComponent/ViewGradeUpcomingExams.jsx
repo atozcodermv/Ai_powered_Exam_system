@@ -1,34 +1,43 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
 import React from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { config } from '../ConsantsFile/Constants';
 const url = config.url.BASE_URL;
 
 const ViewGradeUpcomingExams = () => {
   const [exams, setExams] = useState([]);
-  const teacher_jwtToken = sessionStorage.getItem("teacher-jwtToken");
   const teacher = JSON.parse(sessionStorage.getItem("active-teacher"));
 
   let navigate = useNavigate();
 
   useEffect(() => {
     const getAllExams = async () => {
-      const allExams = await retrieveAllExams(teacher.grade.id);
-      if (allExams) {
-        setExams(allExams.exams);
+      if (!teacher?.grade?.id) {
+        toast.error("Teacher grade details are missing.");
+        return;
+      }
+
+      try {
+        const allExams = await retrieveAllExams(teacher.grade.id);
+        if (allExams) {
+          setExams(allExams.exams || []);
+        }
+      } catch (error) {
+        console.error(error);
+        toast.error("Unable to load upcoming exams.");
       }
     };
 
     getAllExams();
-  }, []);
+  }, [teacher]);
 
   const retrieveAllExams = async (gradeId) => {
     const response = await axios.get(
       url + "/exam/fetch/upcoming/grade-wise?gradeId=" +
-        teacher.grade.id +
-        "&role="
+        gradeId +
+        "&role=Teacher"
     );
     console.log(response.data);
     return response.data;
@@ -92,8 +101,10 @@ const ViewGradeUpcomingExams = () => {
   };
 
   const viewQuestions = (exam) => {
-    console.log("SEDING EXAM OBJECT");
-    console.log(exam);
+    if (exam.examType === "DESCRIPTIVE") {
+      navigate("/exam/descriptivequestion", { state: exam });
+      return;
+    }
     navigate("/exam/questions", { state: exam });
   };
 

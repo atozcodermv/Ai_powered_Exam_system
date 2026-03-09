@@ -48,7 +48,8 @@ public class Constants {
 	
 	public enum ExamResultStatus {
 	    PASS("Pass"),
-	    FAIL("Fail");
+	    FAIL("Fail"),
+	    PENDING("Pending");
 
 	    private final String status;
 
@@ -59,6 +60,36 @@ public class Constants {
 	    public String value() {
 	        return status;
 	    }
+	}
+
+	public enum ExamType {
+		MCQ("MCQ"),
+		DESCRIPTIVE("DESCRIPTIVE");
+
+		private final String type;
+
+		ExamType(String type) {
+			this.type = type;
+		}
+
+		public String value() {
+			return type;
+		}
+	}
+
+	public enum EvaluationStatus {
+		PENDING("Pending"),
+		EVALUATED("Evaluated");
+
+		private final String status;
+
+		EvaluationStatus(String status) {
+			this.status = status;
+		}
+
+		public String value() {
+			return status;
+		}
 	}
 
 }

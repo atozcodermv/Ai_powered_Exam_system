@@ -4,6 +4,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 import StudentExamMarks from "./StudentExamMarks";
 import ViewAllQuestions from "../ExamQuestionComponent/ViewAllQuestions";
+import DescriptiveResultReview from "./DescriptiveResultReview";
 
 const ExamResult = () => {
   const location = useLocation();
@@ -18,7 +19,11 @@ const ExamResult = () => {
         </div>
 
         <div class="col-sm-6 mt-2">
-          <ViewAllQuestions exam={examResult.exam} />
+          {examResult.exam.examType === "DESCRIPTIVE" ? (
+            <DescriptiveResultReview exam={examResult.exam} />
+          ) : (
+            <ViewAllQuestions exam={examResult.exam} />
+          )}
         </div>
       </div>
     </div>

@@ -82,6 +82,15 @@ const HeaderTeacher = () => {
       </li>
       <li class="nav-item">
         <Link
+          to="/exam/grade-wise/evaluateexam"
+          class="nav-link active"
+          aria-current="page"
+        >
+          <b className="text-color">Mark Descriptive Exam</b>
+        </Link>
+      </li>
+      <li class="nav-item">
+        <Link
           to="/exam/student/grade-wise/studentchatting"
           class="nav-link active"
           aria-current="page"

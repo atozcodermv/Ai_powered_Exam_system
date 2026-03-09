@@ -1,31 +1,22 @@
-import { useState, useEffect } from "react";
-import { ToastContainer, toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 
 const StudentExamMarks = ({ examResult }) => {
-  var result = examResult;
-
-  let navigate = useNavigate();
-
-  const formatDateFromEpoch = (epochTime) => {
-    const date = new Date(Number(epochTime));
-    const formattedDate = date.toLocaleString(); // Adjust the format as needed
-
-    return formattedDate;
-  };
+  const result = examResult;
+  const navigate = useNavigate();
 
   const viewProfile = () => {
     navigate("/user/profile/detail", { state: result.student });
   };
+
+  const isPending = result.resultStatus === "Pending" || result.evaluationStatus === "Pending";
+  const isPass = result.resultStatus === "Pass";
 
   return (
     <div>
       <div className="d-flex align-items-center justify-content-center ms-5 mt-1 me-5 mb-3">
         <div className="card rounded-card h-100 shadow-lg">
           <div className="card-body">
-            <h4 className="card-title text-color-second text-center">
-              Student Exam Result
-            </h4>
+            <h4 className="card-title text-color-second text-center">Student Exam Result</h4>
             <div className="row mt-4">
               <div className="col-md-6">
                 <p className="mb-2">
@@ -33,6 +24,9 @@ const StudentExamMarks = ({ examResult }) => {
                 </p>
               </div>
               <div className="col-md-6">
+                <p className="mb-2">
+                  <b>Exam Type:</b> {result.exam.examType}
+                </p>
               </div>
             </div>
             <div className="row mt-4">
@@ -49,11 +43,8 @@ const StudentExamMarks = ({ examResult }) => {
             </div>
             <div className="row mt-4">
               <div className="col-md-6">
-                <p className="mb-2" onClick={(e) => viewProfile()}>
-                  <b>Student First Name:</b>{" "}
-                  <span className="text-color-second">
-                    <u>{result.student.firstName}</u>
-                  </span>
+                <p className="mb-2" onClick={viewProfile}>
+                  <b>Student First Name:</b> <span className="text-color-second"><u>{result.student.firstName}</u></span>
                 </p>
               </div>
               <div className="col-md-6">
@@ -93,61 +84,38 @@ const StudentExamMarks = ({ examResult }) => {
                 </p>
               </div>
               <div className="col-md-6">
-                {(() => {
-                  if (result.resultStatus === "Pass") {
-                    return (
-                      <div>
-                        <b>
-                          Percentage:{" "}
-                          <span className="text-success">
-                            {result.percentage + " %"}
-                          </span>
-                        </b>
-                      </div>
-                    );
-                  } else {
-                    return (
-                      <div>
-                        <b>
-                          Percentage:{" "}
-                          <span className="text-danger">
-                            {result.percentage + " %"}
-                          </span>
-                        </b>
-                      </div>
-                    );
-                  }
-                })()}
+                {isPending ? (
+                  <b>Percentage: <span className="text-warning">Pending evaluation</span></b>
+                ) : isPass ? (
+                  <b>Percentage: <span className="text-success">{result.percentage + " %"}</span></b>
+                ) : (
+                  <b>Percentage: <span className="text-danger">{result.percentage + " %"}</span></b>
+                )}
+              </div>
+            </div>
+            <div className="row mt-4">
+              <div className="col-md-12">
+                <p className="mb-2">
+                  <b>Evaluation Status:</b> {result.evaluationStatus || "Evaluated"}
+                </p>
               </div>
             </div>
             <div className="row mt-4">
               <div className="d-flex justify-content-center">
                 <p className="mb-2">
-                  {(() => {
-                    if (result.resultStatus === "Pass") {
-                      return (
-                        <div>
-                          <h3>
-                            Result:{" "}
-                            <span className="text-success">
-                              {result.resultStatus}
-                            </span>
-                          </h3>
-                        </div>
-                      );
-                    } else {
-                      return (
-                        <div>
-                          <h3>
-                            Result:{" "}
-                            <span className="text-danger">
-                              {result.resultStatus}
-                            </span>
-                          </h3>
-                        </div>
-                      );
-                    }
-                  })()}
+                  {isPending ? (
+                    <h3>
+                      Result: <span className="text-warning">Pending</span>
+                    </h3>
+                  ) : isPass ? (
+                    <h3>
+                      Result: <span className="text-success">{result.resultStatus}</span>
+                    </h3>
+                  ) : (
+                    <h3>
+                      Result: <span className="text-danger">{result.resultStatus}</span>
+                    </h3>
+                  )}
                 </p>
               </div>
             </div>

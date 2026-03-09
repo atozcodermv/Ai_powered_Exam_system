@@ -44,6 +44,9 @@ public class ExamResource {
 	private ExamService examService;
 
 	@Autowired
+	private DescriptiveQuestionService descriptiveQuestionService;
+
+	@Autowired
 	private ExamResultService examResultService;
 
 	@Autowired
@@ -100,7 +103,7 @@ public class ExamResource {
 		exam.setDuration(request.getDuration());
 		exam.setDescription(request.getDescription());
 		exam.setTopic(request.getTopic());
-		exam.setExamType(request.getExamType());
+		exam.setExamType(normalizeExamType(request.getExamType()));
 		exam.setStatus(ActiveStatus.ACTIVE.value());
 		exam.setTeacher(teacher);
 
@@ -154,6 +157,21 @@ public class ExamResource {
 
 	private String safeValue(String value) {
 		return value == null || value.isBlank() ? "N/A" : value.trim();
+	}
+
+	private String normalizeExamType(String examType) {
+		if (ExamType.DESCRIPTIVE.value().equalsIgnoreCase(examType)) {
+			return ExamType.DESCRIPTIVE.value();
+		}
+		return ExamType.MCQ.value();
+	}
+
+	private void populateDescriptiveQuestions(List<Exam> exams) {
+		for (Exam exam : exams) {
+			if (ExamType.DESCRIPTIVE.value().equalsIgnoreCase(exam.getExamType())) {
+				exam.setDescriptiveQuestions(this.descriptiveQuestionService.getQuestionsByExam(exam));
+			}
+		}
 	}
 
 	private List<User> getStudentsForGrade(Grade grade) {
@@ -222,6 +240,8 @@ public class ExamResource {
 			}
 		}
 
+		populateDescriptiveQuestions(exams);
+
 		response.setExams(exams);
 		response.setResponseMessage("Exams fetched successful");
 		response.setSuccess(true);
@@ -255,6 +275,8 @@ public class ExamResource {
 			return new ResponseEntity<ExamResponseDto>(response, HttpStatus.OK);
 		}
 
+		populateDescriptiveQuestions(exams);
+
 		response.setExams(exams);
 		response.setResponseMessage("Exams fetched successful");
 		response.setSuccess(true);
@@ -287,6 +309,8 @@ public class ExamResource {
 
 			return new ResponseEntity<ExamResponseDto>(response, HttpStatus.OK);
 		}
+
+		populateDescriptiveQuestions(exams);
 
 		response.setExams(exams);
 		response.setResponseMessage("Exams fetched successful");
@@ -354,6 +378,7 @@ public class ExamResource {
 		}
 
 		response.setExams(Arrays.asList(exam));
+		populateDescriptiveQuestions(response.getExams());
 		response.setResponseMessage("Exams fetched successful");
 		response.setSuccess(true);
 
@@ -408,6 +433,8 @@ public class ExamResource {
 			}
 		}
 
+		populateDescriptiveQuestions(exams);
+
 		response.setExams(exams);
 		response.setResponseMessage("Exams fetched successful");
 		response.setSuccess(true);
@@ -461,6 +488,8 @@ public class ExamResource {
 				}
 			}
 		}
+
+		populateDescriptiveQuestions(exams);
 
 		response.setExams(exams);
 		response.setResponseMessage("Exams fetched successful");
@@ -517,6 +546,8 @@ public class ExamResource {
 				}
 			}
 		}
+
+		populateDescriptiveQuestions(exams);
 
 		response.setExams(exams);
 		response.setResponseMessage("Exams fetched successful");

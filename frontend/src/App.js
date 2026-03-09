@@ -17,6 +17,7 @@ import ViewAllStudents from "./UserComponent/ViewAllStudents";
 import UserProfile from "./UserComponent/UserProfile";
 import ViewStudentGradewise from "./UserComponent/ViewStudentGradewise";
 import ViewExamQuestions from "./ExamQuestionComponent/ViewExamQuestions";
+import DescriptiveQuestion from "./ExamQuestionComponent/DescriptiveQuestion";
 import AddExamForm from "./ExamComponent/AddExamForm";
 import ViewGradeUpcomingExams from "./ExamComponent/ViewGradeUpcomingExams";
 import ViewGradePreviousExams from "./ExamComponent/ViewGradePreviousExams";
@@ -24,10 +25,12 @@ import ViewStudentUpcomingExams from "./ExamComponent/ViewStudentUpcomingExams";
 import ViewStudentPreviousExams from "./ExamComponent/ViewStudentPreviousExams";
 import ViewStudentOngoingExams from "./ExamComponent/ViewStudentOngoingExams";
 import StudentExamAttempt from "./ExamComponent/StudentExamAttempt";
+import StudentDescriptiveExamAttempt from "./ExamComponent/StudentDescriptiveExamAttempt";
 import ViewStudentExamResults from "./ExamResultComponent/ViewStudentExamResults";
 import ExamResult from "./ExamResultComponent/ExamResult";
 import ViewGradeWiseStudentExamResults from "./ExamResultComponent/ViewGradeWiseStudentExamResults";
 import ViewAllStudentExamResults from "./ExamResultComponent/ViewAllStudentExamResults";
+import EvaluateDescriptiveQuestion from "./ExamResultComponent/EvaluateDescriptiveQuestion";
 import ViewAllExams from "./ExamComponent/ViewAllExams";
 import StudentExamAttemptSpell from "./ExamComponent/StudentExamAttemptSpell";
 import StudentExamAttemptBlanks from "./ExamComponent/StudentExamAttemptBlanks";
@@ -71,6 +74,7 @@ function App() {
           />
           <Route path="/user/profile/detail" element={<UserProfile/>}/>
           <Route path="/exam/questions" element={<ViewExamQuestions/>}/>
+          <Route path="/exam/descriptivequestion" element={<DescriptiveQuestion/>}/>
 
           <Route path="/exam/add" element={<AddExamForm/>}/>
           <Route
@@ -99,6 +103,7 @@ function App() {
               element={<ViewStudentOngoingExams/>}
           />
           <Route path="/exam/student/attempt" element={<StudentExamAttempt/>}/>
+          <Route path="/exam/student/attempt-descriptive" element={<StudentDescriptiveExamAttempt/>}/>
           <Route path="/exam/student/attemptSpell" element={<StudentExamAttemptSpell/>}/>
           <Route path="/exam/student/attemptBlanks" element={<StudentExamAttemptBlanks/>}/>
           <Route
@@ -126,6 +131,10 @@ function App() {
           <Route
               path="/exam/grade/student/result/"
               element={<ViewGradeWiseStudentExamResults/>}
+          />
+          <Route
+              path="/exam/grade-wise/evaluateexam"
+              element={<EvaluateDescriptiveQuestion/>}
           />
           <Route
               path="/exam/all/student/result/"

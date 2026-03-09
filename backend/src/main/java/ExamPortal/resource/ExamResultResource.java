@@ -3,6 +3,7 @@ package ExamPortal.resource;
 import ExamPortal.entities.ExamResultResponse;
 import ExamPortal.entities.*;
 import ExamPortal.services.*;
+import ExamPortal.utility.Constants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,6 +34,12 @@ public class ExamResultResource {
 	@Autowired
 	private StudentAnswerService studentAnswerService;
 
+	@Autowired
+	private DescriptiveQuestionService descriptiveQuestionService;
+
+	@Autowired
+	private DescriptiveAnswerService descriptiveAnswerService;
+
 	public ResponseEntity<ExamResultResponse> fetchStudentExamResult(int studentId) {
 
 		LOG.info("Request received for fetching result using student id");
@@ -59,7 +66,9 @@ public class ExamResultResource {
 
 		for (ExamResult result : results) {
 
-			if (!result.getExam().getQuestions().isEmpty()) {
+			if (Constants.ExamType.DESCRIPTIVE.value().equalsIgnoreCase(result.getExam().getExamType())) {
+				populateDescriptiveAnswers(result, student);
+			} else if (!result.getExam().getQuestions().isEmpty()) {
 
 				List<StudentAnswer> answers = this.studentAnswerService.getByExamAndStudent(result.getExam(), student);
 
@@ -111,7 +120,9 @@ public class ExamResultResource {
 
 		for (ExamResult result : results) {
 
-			if (!result.getExam().getQuestions().isEmpty()) {
+			if (Constants.ExamType.DESCRIPTIVE.value().equalsIgnoreCase(result.getExam().getExamType())) {
+				populateDescriptiveAnswers(result, result.getStudent());
+			} else if (!result.getExam().getQuestions().isEmpty()) {
 
 				List<StudentAnswer> answers = this.studentAnswerService.getByExamAndStudent(result.getExam(), result.getStudent());
 
@@ -154,7 +165,9 @@ public class ExamResultResource {
 
 		for (ExamResult result : results) {
 
-			if (!result.getExam().getQuestions().isEmpty()) {
+			if (Constants.ExamType.DESCRIPTIVE.value().equalsIgnoreCase(result.getExam().getExamType())) {
+				populateDescriptiveAnswers(result, result.getStudent());
+			} else if (!result.getExam().getQuestions().isEmpty()) {
 
 				List<StudentAnswer> answers = this.studentAnswerService.getByExamAndStudent(result.getExam(), result.getStudent());
 
@@ -178,6 +191,25 @@ public class ExamResultResource {
 		response.setSuccess(true);
 
 		return new ResponseEntity<ExamResultResponse>(response, HttpStatus.OK);
+	}
+
+	private void populateDescriptiveAnswers(ExamResult result, User student) {
+		List<DescriptiveQuestion> questions = this.descriptiveQuestionService.getQuestionsByExam(result.getExam());
+		List<DescriptiveAnswer> answers = this.descriptiveAnswerService
+				.getAnswersByExamAndStudent(result.getExam().getId(), student.getId());
+
+		for (DescriptiveQuestion question : questions) {
+			for (DescriptiveAnswer answer : answers) {
+				if (question.getId() == answer.getQuestion().getId()) {
+					question.setAnswerContent(answer.getAnswerContent());
+					question.setAwardedScore(answer.getScore());
+					question.setEvaluationStatus(answer.getEvaluationStatus());
+					break;
+				}
+			}
+		}
+
+		result.getExam().setDescriptiveQuestions(questions);
 	}
 
 }
