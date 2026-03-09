@@ -13,6 +13,7 @@ const AddExamForm = () => {
 
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
+  const [errors, setErrors] = useState({});
   const [allCourses, setAllCourses] = useState([]);
   const [examRequest, setExamRequest] = useState({
     name: "",
@@ -45,13 +46,101 @@ const AddExamForm = () => {
   };
 
   const handleUserInput = (event) => {
-    setExamRequest((prev) => ({ ...prev, [event.target.name]: event.target.value }));
+    const { name, value } = event.target;
+
+    setExamRequest((prev) => ({ ...prev, [name]: value }));
+
+    if (name === "duration") {
+      setErrors((prev) => ({
+        ...prev,
+        duration: validateDuration(value),
+      }));
+      return;
+    }
+
+    setErrors((prev) => ({ ...prev, [name]: "" }));
+  };
+
+  const validateStartTime = (value, selectedEndTime = endTime) => {
+    if (!value) {
+      return "Please select the exam start time.";
+    }
+
+    if (new Date(value).getTime() < Date.now()) {
+      return "Exam start time cannot be in the past.";
+    }
+
+    return "";
+  };
+
+  const validateEndTime = (selectedStartTime = startTime, value = endTime) => {
+    if (!value) {
+      return "Please select the exam end time.";
+    }
+
+    if (!selectedStartTime) {
+      return "";
+    }
+
+    if (new Date(value).getTime() <= new Date(selectedStartTime).getTime()) {
+      return "Exam end time must be greater than the start time.";
+    }
+
+    return "";
+  };
+
+  const validateDuration = (value) => {
+    if (!value) {
+      return "Please enter the exam duration in minutes.";
+    }
+
+    if (Number(value) <= 0) {
+      return "Duration in minutes must be greater than zero.";
+    }
+
+    return "";
+  };
+
+  const validateExamFields = () => {
+    const validationErrors = {
+      startTime: validateStartTime(startTime, endTime),
+      endTime: validateEndTime(startTime, endTime),
+      duration: validateDuration(examRequest.duration),
+    };
+
+    setErrors((prev) => ({ ...prev, ...validationErrors }));
+
+    return !Object.values(validationErrors).some(Boolean);
+  };
+
+  const handleStartTimeChange = (event) => {
+    const value = event.target.value;
+    setStartTime(value);
+    setErrors((prev) => ({
+      ...prev,
+      startTime: validateStartTime(value, endTime),
+      endTime: validateEndTime(value, endTime),
+    }));
+  };
+
+  const handleEndTimeChange = (event) => {
+    const value = event.target.value;
+    setEndTime(value);
+    setErrors((prev) => ({
+      ...prev,
+      endTime: validateEndTime(startTime, value),
+    }));
   };
 
   const saveExam = async (event) => {
     event.preventDefault();
 
-    if (!examRequest.name || !examRequest.courseId || !startTime || !endTime || !examRequest.duration) {
+    if (!validateExamFields()) {
+      toast.error("Please correct the highlighted exam schedule fields.");
+      return;
+    }
+
+    if (!examRequest.name || !examRequest.courseId) {
       toast.error("Fill all mandatory exam details.");
       return;
     }
@@ -147,32 +236,35 @@ const AddExamForm = () => {
                 <label className="form-label fw-bold">Exam Start Time</label>
                 <input
                   type="datetime-local"
-                  className="form-control descriptive-input"
+                  className={`form-control descriptive-input ${errors.startTime ? "validation-input" : ""}`}
                   value={startTime}
-                  onChange={(event) => setStartTime(event.target.value)}
+                  onChange={handleStartTimeChange}
                 />
+                {errors.startTime && <div className="validation-feedback">{errors.startTime}</div>}
               </div>
               <div className="col-md-6">
                 <label className="form-label fw-bold">Exam End Time</label>
                 <input
                   type="datetime-local"
-                  className="form-control descriptive-input"
+                  className={`form-control descriptive-input ${errors.endTime ? "validation-input" : ""}`}
                   value={endTime}
-                  onChange={(event) => setEndTime(event.target.value)}
+                  onChange={handleEndTimeChange}
                 />
+                {errors.endTime && <div className="validation-feedback">{errors.endTime}</div>}
               </div>
 
               <div className="col-md-4">
                 <label className="form-label fw-bold">Duration in Minutes</label>
                 <input
                   type="number"
-                  className="form-control descriptive-input"
+                  className={`form-control descriptive-input ${errors.duration ? "validation-input" : ""}`}
                   name="duration"
                   min="1"
                   placeholder="Enter duration"
                   onChange={handleUserInput}
                   value={examRequest.duration}
                 />
+                {errors.duration && <div className="validation-feedback">{errors.duration}</div>}
               </div>
               <div className="col-md-4">
                 <label className="form-label fw-bold">Exam Type</label>
