@@ -17,6 +17,11 @@ const EvaluateDescriptiveQuestion = () => {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [examListLoading, setExamListLoading] = useState(false);
+  
+  // Plagiarism states
+  const [isCheckingPlagiarism, setIsCheckingPlagiarism] = useState(false);
+  const [showPlagiarismModal, setShowPlagiarismModal] = useState(false);
+  const [plagiarismResults, setPlagiarismResults] = useState([]);
 
   const fetchSubmissionData = useCallback(async (examId) => {
     const response = await axios.get(`${url}/descriptive/evaluation/fetch?examId=${examId}`);
@@ -180,6 +185,44 @@ const EvaluateDescriptiveQuestion = () => {
     }
   };
 
+  const handleCheckPlagiarism = async () => {
+    if (!selectedExam || submissions.length === 0) {
+      toast.warning("No submissions available to check.");
+      return;
+    }
+
+    setIsCheckingPlagiarism(true);
+    setPlagiarismResults([]);
+    
+    try {
+      // Map frontend state to DTO format
+      const requestPayload = {
+        examId: selectedExam.id,
+        submissions: submissions.map(sub => ({
+          studentId: sub.student.id,
+          studentName: `${sub.student.firstName} ${sub.student.lastName}`,
+          answers: sub.questionEvaluations.map(q => ({
+            questionContent: q.questionContent,
+            answerContent: q.answerContent
+          }))
+        }))
+      };
+
+      const response = await axios.post(`${url}/descriptive/plagiarism/check`, requestPayload);
+      if (response.data && response.data.success) {
+        setPlagiarismResults(response.data.results || []);
+        setShowPlagiarismModal(true);
+      } else {
+        toast.error(response.data?.responseMessage || "Failed to check plagiarism.");
+      }
+    } catch (error) {
+      console.error("Plagiarism Check Error:", error);
+      toast.error("Failed to execute AI Plagiarism check. Please try again.");
+    } finally {
+      setIsCheckingPlagiarism(false);
+    }
+  };
+
   return (
     <div className="descriptive-shell">
       <div className="container-fluid">
@@ -239,7 +282,23 @@ const EvaluateDescriptiveQuestion = () => {
                   <>
                     <div className="d-flex flex-column flex-md-row justify-content-between gap-3 mb-4">
                       <div>
-                        <h5 className="mb-2">Student Submissions</h5>
+                        <div className="d-flex align-items-center gap-3 mb-2">
+                          <h5 className="mb-0">Student Submissions</h5>
+                          <button 
+                            className="btn btn-sm btn-danger d-flex align-items-center gap-2 shadow-sm"
+                            onClick={handleCheckPlagiarism}
+                            disabled={isCheckingPlagiarism}
+                          >
+                            {isCheckingPlagiarism ? (
+                              <>
+                                <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                                AI Checking...
+                              </>
+                            ) : (
+                              "🤖 Check Plagiarism"
+                            )}
+                          </button>
+                        </div>
                         <div className="d-flex flex-wrap gap-2">
                           {submissions.map((submission) => (
                             <button
@@ -311,6 +370,76 @@ const EvaluateDescriptiveQuestion = () => {
           </div>
         </div>
       </div>
+
+      {/* Plagiarism Results Modal */}
+      {showPlagiarismModal && (
+        <div className="modal fade show d-block" tabIndex="-1" style={{ backgroundColor: "rgba(0,0,0,0.5)" }}>
+          <div className="modal-dialog modal-dialog-centered modal-lg">
+            <div className="modal-content shadow-lg border-0" style={{ borderRadius: "1em" }}>
+              <div className="modal-header bg-danger text-white" style={{ borderRadius: "1em 1em 0 0" }}>
+                <h5 className="modal-title d-flex align-items-center gap-2">
+                   🤖 AI Plagiarism Report
+                </h5>
+                <button type="button" className="btn-close btn-close-white" onClick={() => setShowPlagiarismModal(false)}></button>
+              </div>
+              <div className="modal-body p-4">
+                <p className="text-muted mb-4">
+                  The AI has evaluated the answers across all students for <b>{selectedExam?.name}</b> and verified against web sources.
+                </p>
+                <div className="table-responsive">
+                  <table className="table table-hover align-middle text-center">
+                    <thead className="table-light">
+                      <tr>
+                        <th className="text-start">Student Name</th>
+                        <th>Similarity</th>
+                        <th>Plagiarism Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {plagiarismResults.length === 0 ? (
+                        <tr>
+                          <td colSpan="3" className="text-muted py-3">No results to display.</td>
+                        </tr>
+                      ) : (
+                        plagiarismResults.map((res, i) => (
+                          <tr key={i}>
+                            <td className="text-start fw-bold">{res.studentName}</td>
+                            <td>
+                              <div className="d-flex flex-column align-items-center justify-content-center">
+                                <span className={`fw-bold ${res.similarityPercentage >= 90 ? 'text-danger' : 'text-success'}`}>
+                                  {res.similarityPercentage}%
+                                </span>
+                                <div className="progress mt-1" style={{ width: "80px", height: "5px" }}>
+                                  <div 
+                                    className={`progress-bar ${res.similarityPercentage >= 90 ? 'bg-danger' : 'bg-success'}`} 
+                                    role="progressbar" 
+                                    style={{ width: `${res.similarityPercentage}%` }}
+                                  ></div>
+                                </div>
+                              </div>
+                            </td>
+                            <td>
+                              {res.plagiarismStatus ? (
+                                <span className="badge bg-danger rounded-pill px-3 py-2 shadow-sm">Detected</span>
+                              ) : (
+                                <span className="badge bg-success rounded-pill px-3 py-2 shadow-sm">Clear</span>
+                              )}
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div className="modal-footer border-0">
+                <button type="button" className="btn btn-secondary px-4" onClick={() => setShowPlagiarismModal(false)}>Close</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       <ToastContainer />
     </div>
   );
