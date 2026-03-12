@@ -2,11 +2,12 @@ import { useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { config } from "../ConsantsFile/Constants";
+import AiQuestionGeneratorModal from "./AiQuestionGeneratorModal";
 import "../ExamComponent/descriptive-exam.css";
 
 const url = config.url.BASE_URL;
 
-const createEmptyQuestion = () => ({ questionContent: "", totalMarks: "" });
+const createEmptyQuestion = () => ({ questionContent: "", expectedAnswer: "", totalMarks: "" });
 
 const DescriptiveQuestion = () => {
   const navigate = useNavigate();
@@ -16,6 +17,24 @@ const DescriptiveQuestion = () => {
 
   const [questions, setQuestions] = useState([createEmptyQuestion()]);
   const [saving, setSaving] = useState(false);
+  const [showAiModal, setShowAiModal] = useState(false);
+
+  const handleAiQuestionsGenerated = (aiQuestions, marks) => {
+    const defaultMarks = marks || "";
+    const newQuestions = aiQuestions.map((q) => ({
+      questionContent: q.questionText || "",
+      expectedAnswer: q.expectedAnswer || "",
+      totalMarks: defaultMarks,
+    }));
+    
+    // If the first question is empty, replace it, otherwise append.
+    setQuestions((prev) => {
+      if (prev.length === 1 && prev[0].questionContent === "" && prev[0].totalMarks === "") {
+        return newQuestions;
+      }
+      return [...prev, ...newQuestions];
+    });
+  };
 
   const totalMarks = useMemo(
     () =>
@@ -73,6 +92,7 @@ const DescriptiveQuestion = () => {
           examId: exam.id,
           questions: questions.map((question) => ({
             questionContent: question.questionContent.trim(),
+            expectedAnswer: question.expectedAnswer ? question.expectedAnswer.trim() : "",
             totalMarks: Number(question.totalMarks),
           })),
         }),
@@ -120,7 +140,25 @@ const DescriptiveQuestion = () => {
                 <span className="descriptive-chip">Total Marks: {totalMarks}</span>
               </div>
             </div>
+            <div className="d-flex mb-2">
+              <button 
+                type="button" 
+                className="btn btn-primary rounded-pill px-4 fw-bold" 
+                style={{ background: 'linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%)', border: 'none' }}
+                onClick={() => setShowAiModal(true)}
+              >
+                ✨ Add Descriptive Questions (AI)
+              </button>
+            </div>
           </div>
+
+          <AiQuestionGeneratorModal
+            show={showAiModal}
+            onHide={() => setShowAiModal(false)}
+            examTopic={exam?.name}
+            isDescriptive={true}
+            onQuestionsGenerated={handleAiQuestionsGenerated}
+          />
 
           {existingQuestions.length > 0 ? (
             <div className="descriptive-card p-4 mb-4">
@@ -166,6 +204,18 @@ const DescriptiveQuestion = () => {
                           handleQuestionChange(index, "questionContent", event.target.value)
                         }
                         placeholder="Write the descriptive prompt, case study, or theory question here..."
+                      />
+                    </div>
+                    <div className="mb-3">
+                      <label className="form-label fw-bold">Expected Answer (Optional)</label>
+                      <textarea
+                        className="form-control descriptive-textarea option"
+                        value={question.expectedAnswer || ""}
+                        onChange={(event) =>
+                          handleQuestionChange(index, "expectedAnswer", event.target.value)
+                        }
+                        placeholder="Expected answer or grading rubric guidelines..."
+                        rows={3}
                       />
                     </div>
                     <div className="row align-items-end g-3">

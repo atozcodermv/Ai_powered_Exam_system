@@ -46,6 +46,9 @@ public class DescriptiveExamResource {
     @Autowired
     private ExamResultService examResultService;
 
+    @Autowired
+    private ExamPortal.services.ExpectedAnswerService expectedAnswerService;
+
     public ResponseEntity<DescriptiveQuestionResponse> addQuestions(DescriptiveQuestionRequest request) {
         DescriptiveQuestionResponse response = new DescriptiveQuestionResponse();
 
@@ -81,6 +84,18 @@ public class DescriptiveExamResource {
         }
 
         List<DescriptiveQuestion> savedQuestions = descriptiveQuestionService.addQuestions(questions);
+
+        // Map payload expected answers internally with ordering assumption since payload lists matches questions list indexing
+        for (int i = 0; i < savedQuestions.size(); i++) {
+            String expectedText = request.getQuestions().get(i).getExpectedAnswer();
+            if (expectedText != null && !expectedText.trim().isEmpty()) {
+                ExpectedAnswer expectedAnswer = new ExpectedAnswer();
+                expectedAnswer.setDescriptiveQuestion(savedQuestions.get(i));
+                expectedAnswer.setExpectedAnswer(expectedText.trim());
+                expectedAnswerService.saveExpectedAnswer(expectedAnswer);
+            }
+        }
+
         exam.setDescriptiveQuestions(descriptiveQuestionService.getQuestionsByExam(exam));
 
         response.setQuestions(savedQuestions);

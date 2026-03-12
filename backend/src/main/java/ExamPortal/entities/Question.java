@@ -17,8 +17,12 @@ public class Question {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private int id;
 
+	@Lob
+	@Column(columnDefinition = "LONGTEXT")
 	private String question;
 
+	@Lob
+	@Column(columnDefinition = "LONGTEXT")
 	private String options; // ["1st","2nd","3rd","4th"]
 
 	@JsonIgnore
