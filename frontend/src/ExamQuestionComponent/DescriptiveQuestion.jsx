@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { ToastContainer, toast } from "react-toastify";
+import { toast } from "react-toastify";
 import { config } from "../ConsantsFile/Constants";
 import "../ExamComponent/descriptive-exam.css";
 
@@ -199,7 +199,6 @@ const DescriptiveQuestion = () => {
           </form>
         </div>
       </div>
-      <ToastContainer />
     </div>
   );
 };

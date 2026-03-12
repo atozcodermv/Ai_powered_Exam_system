@@ -1,8 +1,11 @@
 1.) AI Question Generator and give the explain of this topic in detail
 2.) AI Descriptive Answer Evaluation
+<<<<<<< HEAD
 3.)AI Cheating Detection (Very powerful)
 5.) AI Study Recommendation System
 6.) AI Question Difficulty Adjustment
+=======
+>>>>>>> 406768e (fix error)
 7.)Analytics Dashboard
 Admin dashboard:
 Charts:
@@ -11,8 +14,17 @@ Question difficulty
 Tech:
 Chart.js
 Recharts
+<<<<<<< HEAD
 8.) Face detection
 auth0 login
+=======
+8.) login attempts functions
+9.) student get the mail of result
+8.) Face detection if i weant to do this {
+user photo  upload  and send the image to the Gemini API and ask it to analyze the image
+}
+
+>>>>>>> 406768e (fix error)
 
 <<<<<<< HEAD
 =======
