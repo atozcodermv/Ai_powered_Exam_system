@@ -2,94 +2,59 @@ package ExamPortal.services;
 
 import ExamPortal.chat.ChatMessage;
 import ExamPortal.chat.ChatMessageStatus;
-import ExamPortal.entities.ChatConversationMessage;
-import ExamPortal.repositories.ChatConversationMessageRepository;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 @Service
 public class ChatConversationService {
 
-    private final ChatConversationMessageRepository chatConversationMessageRepository;
+    private final Map<String, CopyOnWriteArrayList<ChatMessage>> threads = new ConcurrentHashMap<>();
+    private final Map<String, ChatMessage> messagesById = new ConcurrentHashMap<>();
 
-    public ChatConversationService(ChatConversationMessageRepository chatConversationMessageRepository) {
-        this.chatConversationMessageRepository = chatConversationMessageRepository;
-    }
-
-    @Transactional
     public ChatMessage save(ChatMessage message) {
-        ChatConversationMessage savedMessage = this.chatConversationMessageRepository.save(toEntity(message));
-        return toDto(savedMessage);
+        String threadKey = getThreadKey(message.getTeacherId(), message.getStudentId());
+        threads.computeIfAbsent(threadKey, key -> new CopyOnWriteArrayList<>()).add(message);
+        messagesById.put(message.getMessageId(), message);
+        return message;
     }
 
-    @Transactional(readOnly = true)
     public List<ChatMessage> getThreadMessages(Integer teacherId, Integer studentId) {
         if (teacherId == null || studentId == null) {
-            return List.of();
+            return new ArrayList<>();
         }
 
-        return this.chatConversationMessageRepository.findByTeacherIdAndStudentIdOrderByTimestampAsc(teacherId, studentId)
-                .stream()
-                .map(this::toDto)
-                .collect(Collectors.toList());
+        return new ArrayList<>(threads.getOrDefault(getThreadKey(teacherId, studentId), new CopyOnWriteArrayList<>()));
     }
 
-    @Transactional
     public ChatMessage updateStatus(String messageId, ChatMessageStatus nextStatus) {
         if (messageId == null || messageId.isBlank() || nextStatus == null) {
             return null;
         }
 
-        ChatConversationMessage existingMessage = this.chatConversationMessageRepository.findById(messageId).orElse(null);
+        ChatMessage existingMessage = messagesById.get(messageId);
         if (existingMessage == null || existingMessage.getStatus() == null) {
-            return existingMessage == null ? null : toDto(existingMessage);
+            return existingMessage;
         }
 
         ChatMessageStatus currentStatus = ChatMessageStatus.valueOf(existingMessage.getStatus());
         if (nextStatus.ordinal() <= currentStatus.ordinal()) {
-            return toDto(existingMessage);
+            return existingMessage;
         }
 
         existingMessage.setStatus(nextStatus.name());
-        return toDto(this.chatConversationMessageRepository.save(existingMessage));
+        return existingMessage;
     }
 
-    @Transactional(readOnly = true)
     public ChatMessage getMessage(String messageId) {
-        return this.chatConversationMessageRepository.findById(messageId)
-                .map(this::toDto)
-                .orElse(null);
+        return messagesById.get(messageId);
     }
 
-    private ChatConversationMessage toEntity(ChatMessage message) {
-        ChatConversationMessage entity = new ChatConversationMessage();
-        entity.setMessageId(message.getMessageId());
-        entity.setSenderId(message.getSenderId());
-        entity.setReceiverId(message.getReceiverId());
-        entity.setTeacherId(message.getTeacherId());
-        entity.setStudentId(message.getStudentId());
-        entity.setSenderRole(message.getSenderRole());
-        entity.setMessageContent(message.getMessageContent());
-        entity.setTimestamp(message.getTimestamp());
-        entity.setStatus(message.getStatus());
-        return entity;
-    }
-
-    private ChatMessage toDto(ChatConversationMessage entity) {
-        ChatMessage message = new ChatMessage();
-        message.setMessageId(entity.getMessageId());
-        message.setSenderId(entity.getSenderId());
-        message.setReceiverId(entity.getReceiverId());
-        message.setTeacherId(entity.getTeacherId());
-        message.setStudentId(entity.getStudentId());
-        message.setSenderRole(entity.getSenderRole());
-        message.setMessageContent(entity.getMessageContent());
-        message.setTimestamp(entity.getTimestamp());
-        message.setStatus(entity.getStatus());
-        message.setEventType("MESSAGE");
-        return message;
+    private String getThreadKey(Integer teacherId, Integer studentId) {
+        return teacherId + ":" + studentId;
     }
 }

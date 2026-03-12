@@ -19,7 +19,7 @@ const ExamResult = () => {
         </div>
 
         <div class="col-sm-6 mt-2">
-          {examResult.exam.examType === "DESCRIPTIVE" ? (
+          {examResult?.exam?.examType === "Descriptive" ? (
             <DescriptiveResultReview exam={examResult.exam} />
           ) : (
             <ViewAllQuestions exam={examResult.exam} />

@@ -171,7 +171,6 @@ public class StudentAnswerResource {
 		// Set result status based on a threshold (e.g., 35.0)
 		String resultStatus = (percentage >= 35.0) ? ExamResultStatus.PASS.value() : ExamResultStatus.FAIL.value();
 		examResult.setResultStatus(resultStatus);
-		examResult.setEvaluationStatus(EvaluationStatus.EVALUATED.value());
 
 		// Save the examResult to the database
 		ExamResult addedResult = examResultService.addResult(examResult); // Replace yourExamResultRepository with your

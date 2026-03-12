@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { ToastContainer, toast } from "react-toastify";
 import { config } from "../ConsantsFile/Constants";
@@ -10,15 +10,111 @@ const StudentDescriptiveExamAttempt = () => {
   const location = useLocation();
   const exam = location.state;
   const student = JSON.parse(sessionStorage.getItem("active-student"));
+  const [questions, setQuestions] = useState(exam?.descriptiveQuestions || []);
+  const [loadingQuestions, setLoadingQuestions] = useState(false);
   const [answers, setAnswers] = useState({});
   const [timeLeft, setTimeLeft] = useState(Number(exam?.duration || 0) * 60);
   const [submitting, setSubmitting] = useState(false);
   const hasSubmitted = useRef(false);
+  const answersRef = useRef({});
 
   const totalMarks = useMemo(
-    () => (exam?.descriptiveQuestions || []).reduce((sum, question) => sum + (Number(question.totalMarks) || 0), 0),
-    [exam]
+    () => questions.reduce((sum, question) => sum + (Number(question.totalMarks) || 0), 0),
+    [questions]
   );
+
+  useEffect(() => {
+    answersRef.current = answers;
+  }, [answers]);
+
+  const updateAnswer = (questionId, value) => {
+    setAnswers((prev) => ({ ...prev, [questionId]: value }));
+  };
+
+  useEffect(() => {
+    if (!exam?.id) {
+      return;
+    }
+
+    const loadQuestions = async () => {
+      setLoadingQuestions(true);
+      try {
+        const response = await fetch(
+          `${url}/descriptive/question/fetch/exam-wise?examId=${exam.id}&studentId=${student.id}`
+        );
+        const res = await response.json();
+        if (!res.success) {
+          toast.error(res.responseMessage || "Unable to load descriptive questions.");
+          return;
+        }
+
+        setQuestions(res.questions || []);
+      } catch (error) {
+        console.error(error);
+        toast.error("Unable to load descriptive questions right now.");
+      } finally {
+        setLoadingQuestions(false);
+      }
+    };
+
+    loadQuestions();
+  }, [exam?.id, student.id]);
+
+  const submitExam = useCallback(async (automatic = false) => {
+    if (hasSubmitted.current || !exam) {
+      return;
+    }
+
+    const missingAnswers = questions.some(
+      (question) => !String(answersRef.current[question.id] || "").trim()
+    );
+    if (missingAnswers && !automatic) {
+      toast.error("Answer every descriptive question before submitting.");
+      return;
+    }
+
+    hasSubmitted.current = true;
+    setSubmitting(true);
+
+    try {
+      const response = await fetch(`${url}/descriptive/answer/submit`, {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          examId: exam.id,
+          studentId: student.id,
+          answers: questions.map((question) => ({
+            questionId: question.id,
+            answerContent:
+              String(answersRef.current[question.id] || "").trim() || "No response submitted.",
+          })),
+        }),
+      });
+
+      const res = await response.json();
+      if (!res.success) {
+        hasSubmitted.current = false;
+        toast.error(res.responseMessage || "Unable to submit exam.");
+        return;
+      }
+
+      toast.success(
+        automatic ? "Time is up. Your descriptive exam was submitted automatically." : res.responseMessage
+      );
+      setTimeout(() => {
+        window.location.href = "/exam/student/grade-wise/previous";
+      }, 1500);
+    } catch (error) {
+      hasSubmitted.current = false;
+      console.error(error);
+      toast.error("It seems server is down");
+    } finally {
+      setSubmitting(false);
+    }
+  }, [exam, questions, student.id]);
 
   useEffect(() => {
     if (!exam) {
@@ -39,66 +135,7 @@ const StudentDescriptiveExamAttempt = () => {
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [exam]);
-
-  const updateAnswer = (questionId, value) => {
-    setAnswers((prev) => ({ ...prev, [questionId]: value }));
-  };
-
-  const submitExam = async (automatic = false) => {
-    if (hasSubmitted.current || !exam) {
-      return;
-    }
-
-    const missingAnswers = exam.descriptiveQuestions.some(
-      (question) => !String(answers[question.id] || "").trim()
-    );
-    if (missingAnswers && !automatic) {
-      toast.error("Answer every descriptive question before submitting.");
-      return;
-    }
-
-    hasSubmitted.current = true;
-    setSubmitting(true);
-
-    try {
-      const response = await fetch(`${url}/descriptive/answer/submit`, {
-        method: "POST",
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          examId: exam.id,
-          studentId: student.id,
-          answers: exam.descriptiveQuestions.map((question) => ({
-            questionId: question.id,
-            answerContent: String(answers[question.id] || "").trim() || "No response submitted.",
-          })),
-        }),
-      });
-
-      const res = await response.json();
-      if (!res.success) {
-        hasSubmitted.current = false;
-        toast.error(res.responseMessage || "Unable to submit exam.");
-        return;
-      }
-
-      toast.success(
-        automatic ? "Time is up. Your descriptive exam was submitted automatically." : res.responseMessage
-      );
-      setTimeout(() => {
-        window.location.href = "/home";
-      }, 1500);
-    } catch (error) {
-      hasSubmitted.current = false;
-      console.error(error);
-      toast.error("It seems server is down");
-    } finally {
-      setSubmitting(false);
-    }
-  };
+  }, [exam, submitExam]);
 
   if (!exam) {
     return <div className="container mt-4">Exam details were not provided.</div>;
@@ -129,7 +166,12 @@ const StudentDescriptiveExamAttempt = () => {
           </div>
 
           <div className="row g-4">
-            {(exam.descriptiveQuestions || []).map((question, index) => (
+            {loadingQuestions ? (
+              <div className="col-12">
+                <div className="descriptive-card p-4">Loading descriptive questions...</div>
+              </div>
+            ) : null}
+            {questions.map((question, index) => (
               <div className="col-12" key={question.id}>
                 <div className="descriptive-card p-4">
                   <div className="d-flex flex-column flex-md-row justify-content-between gap-3 mb-3">

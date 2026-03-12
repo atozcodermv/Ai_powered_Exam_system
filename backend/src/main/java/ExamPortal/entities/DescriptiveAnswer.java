@@ -7,6 +7,7 @@ import lombok.Setter;
 @Setter
 @Getter
 @Entity
+@Table(name = "descriptive_answer")
 public class DescriptiveAnswer {
 
     @Id
@@ -22,14 +23,17 @@ public class DescriptiveAnswer {
     private User student;
 
     @Lob
-    @Column(columnDefinition = "LONGTEXT")
+    @Column(name = "answer_content", columnDefinition = "LONGTEXT")
     private String answerContent;
 
     private Double score;
 
+    @Column(name = "evaluation_status")
     private String evaluationStatus;
 
+    @Column(name = "submit_time")
     private String submitTime;
 
+    @Column(name = "evaluated_time")
     private String evaluatedTime;
 }

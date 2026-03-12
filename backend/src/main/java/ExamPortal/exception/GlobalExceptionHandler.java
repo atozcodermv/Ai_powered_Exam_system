@@ -41,7 +41,18 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(DataIntegrityViolationException.class)
 	public ResponseEntity<CommonApiResponse> handleDataIntegrityViolationException(DataIntegrityViolationException ex) {
 		CommonApiResponse apiResponse = new CommonApiResponse();
-		apiResponse.setResponseMessage("Email Id already exists. Please use a different email address.");
+		String causeMessage = ex.getMostSpecificCause() != null
+				? ex.getMostSpecificCause().getMessage().toLowerCase()
+				: "";
+
+		if (causeMessage.contains("phone_no")) {
+			apiResponse.setResponseMessage("Contact Number is already registered. Please use a different mobile number.");
+		} else if (causeMessage.contains("email_id")) {
+			apiResponse.setResponseMessage("Email Id is already registered. Please use a different email address.");
+		} else {
+			apiResponse.setResponseMessage("Registration details already exist. Please use different email or mobile number.");
+		}
+
 		apiResponse.setSuccess(false);
 		return new ResponseEntity<CommonApiResponse>(apiResponse, HttpStatus.BAD_REQUEST);
 	}

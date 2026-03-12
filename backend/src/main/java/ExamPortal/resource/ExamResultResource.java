@@ -67,7 +67,7 @@ public class ExamResultResource {
 		for (ExamResult result : results) {
 
 			if (Constants.ExamType.DESCRIPTIVE.value().equalsIgnoreCase(result.getExam().getExamType())) {
-				populateDescriptiveAnswers(result, student);
+				populateDescriptiveResult(result);
 			} else if (!result.getExam().getQuestions().isEmpty()) {
 
 				List<StudentAnswer> answers = this.studentAnswerService.getByExamAndStudent(result.getExam(), student);
@@ -121,7 +121,7 @@ public class ExamResultResource {
 		for (ExamResult result : results) {
 
 			if (Constants.ExamType.DESCRIPTIVE.value().equalsIgnoreCase(result.getExam().getExamType())) {
-				populateDescriptiveAnswers(result, result.getStudent());
+				populateDescriptiveResult(result);
 			} else if (!result.getExam().getQuestions().isEmpty()) {
 
 				List<StudentAnswer> answers = this.studentAnswerService.getByExamAndStudent(result.getExam(), result.getStudent());
@@ -166,7 +166,7 @@ public class ExamResultResource {
 		for (ExamResult result : results) {
 
 			if (Constants.ExamType.DESCRIPTIVE.value().equalsIgnoreCase(result.getExam().getExamType())) {
-				populateDescriptiveAnswers(result, result.getStudent());
+				populateDescriptiveResult(result);
 			} else if (!result.getExam().getQuestions().isEmpty()) {
 
 				List<StudentAnswer> answers = this.studentAnswerService.getByExamAndStudent(result.getExam(), result.getStudent());
@@ -193,10 +193,9 @@ public class ExamResultResource {
 		return new ResponseEntity<ExamResultResponse>(response, HttpStatus.OK);
 	}
 
-	private void populateDescriptiveAnswers(ExamResult result, User student) {
+	private void populateDescriptiveResult(ExamResult result) {
 		List<DescriptiveQuestion> questions = this.descriptiveQuestionService.getQuestionsByExam(result.getExam());
-		List<DescriptiveAnswer> answers = this.descriptiveAnswerService
-				.getAnswersByExamAndStudent(result.getExam().getId(), student.getId());
+		List<DescriptiveAnswer> answers = this.descriptiveAnswerService.getAnswersByQuestionsAndStudent(questions, result.getStudent());
 
 		for (DescriptiveQuestion question : questions) {
 			for (DescriptiveAnswer answer : answers) {

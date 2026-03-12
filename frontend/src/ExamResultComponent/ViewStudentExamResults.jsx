@@ -103,17 +103,18 @@ const ViewStudentExamResults = () => {
                       </td>
                       <td>
                         {(() => {
-                          if (result.resultStatus === "Pending" || result.evaluationStatus === "Pending") {
-                            return (
-                              <div>
-                                <b className="text-warning">Pending</b>
-                              </div>
-                            );
-                          }
                           if (result.resultStatus === "Pass") {
                             return (
                               <div>
                                 <b className="text-success">
+                                  {result.resultStatus}
+                                </b>
+                              </div>
+                            );
+                          } else if (result.resultStatus === "Pending") {
+                            return (
+                              <div>
+                                <b className="text-warning">
                                   {result.resultStatus}
                                 </b>
                               </div>

@@ -44,9 +44,6 @@ public class Exam {
 	private String topic;
 
 	private String examType;
-
-	@OneToMany(mappedBy = "exam", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-	private List<DescriptiveQuestion> descriptiveQuestions = new ArrayList<>();
 	
 	@ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
@@ -60,6 +57,9 @@ public class Exam {
 	
 	@Transient
 	private String message;
+
+	@Transient
+	private List<DescriptiveQuestion> descriptiveQuestions = new ArrayList<>();
 
 
 }

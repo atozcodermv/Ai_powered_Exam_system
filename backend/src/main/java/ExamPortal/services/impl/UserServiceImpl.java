@@ -2,6 +2,7 @@ package ExamPortal.services.impl;
 
 import ExamPortal.repositories.UserRepository;
 import ExamPortal.entities.User;
+import ExamPortal.entities.Grade;
 import ExamPortal.services.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -32,7 +33,13 @@ public class UserServiceImpl implements UserService {
 
 	@Override
 	public User getUserByEmailid(String emailId) {
-		return userRepository.findByEmailId(emailId);
+		User user = userRepository.findByEmailIdIgnoreCase(emailId);
+		return user != null ? user : userRepository.findByEmailId(emailId);
+	}
+
+	@Override
+	public User getUserByPhoneNo(String phoneNo) {
+		return userRepository.findByPhoneNo(phoneNo);
 	}
 
 	@Override
@@ -77,6 +84,16 @@ public class UserServiceImpl implements UserService {
 	@Override
 	public List<User> getUsersByRoleAndTeacher(String role, User teacher) {
 		return this.userRepository.findByRoleAndTeacher(role, teacher);
+	}
+
+	@Override
+	public List<User> getUsersByRoleAndGradeAndStatus(String role, Grade grade, String status) {
+		return this.userRepository.findByRoleAndGradeAndStatus(role, grade, status);
+	}
+
+	@Override
+	public List<User> getUsersByRoleAndGradeIsNullAndTeacherIsNotNullAndStatus(String role, String status) {
+		return this.userRepository.findByRoleAndGradeIsNullAndTeacherIsNotNullAndStatus(role, status);
 	}
 
 	@Override

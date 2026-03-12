@@ -11,4 +11,8 @@ public interface PendingRegistrationRepository extends JpaRepository<PendingRegi
 
 	Optional<PendingRegistration> findByEmailId(String emailId);
 
+	Optional<PendingRegistration> findByEmailIdIgnoreCase(String emailId);
+
+	Optional<PendingRegistration> findByPhoneNo(String phoneNo);
+
 }

@@ -209,6 +209,45 @@ public class GradeResource {
 		return new ResponseEntity<GradeResponseDto>(response, HttpStatus.OK);
 	}
 
+	public ResponseEntity<GradeResponseDto> fetchGradesByTeacherId(int teacherId) {
+
+		LOG.info("Request received for fetching grades by teacher");
+
+		GradeResponseDto response = new GradeResponseDto();
+
+		if (teacherId == 0) {
+			response.setResponseMessage("Missing teacher Id");
+			response.setSuccess(false);
+			return new ResponseEntity<GradeResponseDto>(response, HttpStatus.BAD_REQUEST);
+		}
+
+		User teacher = this.userService.getUserById(teacherId);
+
+		if (teacher == null || !UserRole.ROLE_TEACHER.value().equals(teacher.getRole())) {
+			response.setResponseMessage("Teacher not found");
+			response.setSuccess(false);
+			return new ResponseEntity<GradeResponseDto>(response, HttpStatus.BAD_REQUEST);
+		}
+
+		List<Grade> grades = this.gradeService.getGradesByTeacherAndStatus(teacher, ActiveStatus.ACTIVE.value());
+
+		for (Grade grade : grades) {
+			normalizeTeacherAssignments(grade);
+		}
+
+		if (CollectionUtils.isEmpty(grades)) {
+			response.setResponseMessage("No Grades found");
+			response.setSuccess(false);
+			return new ResponseEntity<GradeResponseDto>(response, HttpStatus.OK);
+		}
+
+		response.setGrades(grades);
+		response.setResponseMessage("Grades fetched successfully");
+		response.setSuccess(true);
+
+		return new ResponseEntity<GradeResponseDto>(response, HttpStatus.OK);
+	}
+
 	public ResponseEntity<CommonApiResponse> deleteGrade(int gradeId) {
 
 		LOG.info("Request received for deleting grade");

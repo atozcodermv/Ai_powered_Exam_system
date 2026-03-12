@@ -120,6 +120,14 @@ const ViewAllStudentExamResults = () => {
                                 </b>
                               </div>
                             );
+                          } else if (result.resultStatus === "Pending") {
+                            return (
+                              <div>
+                                <b className="text-warning">
+                                  {result.resultStatus}
+                                </b>
+                              </div>
+                            );
                           } else {
                             return (
                               <div>

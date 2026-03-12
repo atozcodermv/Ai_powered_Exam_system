@@ -1,8 +1,6 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
-import React from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import { toast } from "react-toastify";
+import { useNavigate } from "react-router-dom";
 import { config } from '../ConsantsFile/Constants';
 const url = config.url.BASE_URL;
 
@@ -17,11 +15,14 @@ const ViewStudentOngoingExams = () => {
     const getAllExams = async () => {
       const allExams = await retrieveAllExams(student.grade.id);
       if (allExams) {
-        setExams(allExams.exams);
+        setExams(allExams.exams || []);
       }
     };
 
     getAllExams();
+    const intervalId = setInterval(getAllExams, 30000);
+
+    return () => clearInterval(intervalId);
   }, []);
 
   const retrieveAllExams = async (gradeId) => {
@@ -36,11 +37,26 @@ const ViewStudentOngoingExams = () => {
   };
 
   const attemptExam = (exam) => {
-    if (exam.examType === "DESCRIPTIVE") {
-      navigate("/exam/student/attempt-descriptive", { state: exam });
-      return;
+    switch (exam.examType) {
+      case "Descriptive":
+        navigate("/exam/student/descriptive/attempt", { state: exam });
+        break;
+      case "Medium":
+      case "Spell":
+      case "Pro":
+      case "Match":
+        navigate("/exam/student/attemptSpell", { state: exam });
+        break;
+      case "Hard":
+      case "Blank":
+        navigate("/exam/student/attemptBlanks", { state: exam });
+        break;
+      case "Easy":
+      case "Multiple":
+      case "Objective":
+      default:
+      navigate("/exam/student/attempt", { state: exam });
     }
-    navigate("/exam/student/attempt", { state: exam });
   };
 
   const formatDateFromEpoch = (epochTime) => {
@@ -104,8 +120,8 @@ const ViewStudentOngoingExams = () => {
                       </td>
                       
                       <td>
-                        <b>{exam.examType}</b>
-                      </td>    
+                        <b>{exam.examType === "Objective" ? "MCQ Exam" : exam.examType}</b>
+                      </td>
                       <td>
                         {(() => {
                           if (exam.message === "Submitted") {

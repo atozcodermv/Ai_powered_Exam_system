@@ -3,11 +3,12 @@ import axios from "axios";
 import { ToastContainer, toast } from "react-toastify";
 import { config } from "../ConsantsFile/Constants";
 import "../ExamComponent/descriptive-exam.css";
+import { getActiveTeacher } from "../utils/teacherSession";
 
 const url = config.url.BASE_URL;
 
 const EvaluateDescriptiveQuestion = () => {
-  const teacher = JSON.parse(sessionStorage.getItem("active-teacher"));
+  const teacher = getActiveTeacher();
   const [exams, setExams] = useState([]);
   const [submissionCounts, setSubmissionCounts] = useState({});
   const [selectedExam, setSelectedExam] = useState(null);

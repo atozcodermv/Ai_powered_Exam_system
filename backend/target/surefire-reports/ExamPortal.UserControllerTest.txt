@@ -1,4 +1,16 @@
 -------------------------------------------------------------------------------
 Test set: ExamPortal.UserControllerTest
 -------------------------------------------------------------------------------
-Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.084 s - in ExamPortal.UserControllerTest
+Tests run: 6, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.059 s <<< FAILURE! - in ExamPortal.UserControllerTest
+ExamPortal.UserControllerTest.fetchAllUsersByRole_shouldThrowJsonProcessingException  Time elapsed: 0.01 s  <<< ERROR!
+org.mockito.exceptions.misusing.UnnecessaryStubbingException: 
+
+Unnecessary stubbings detected.
+Clean & maintainable test code requires zero unnecessary code.
+Following stubbings are unnecessary (click to navigate to relevant line of code):
+  1. -> at ExamPortal.UserControllerTest.fetchAllUsersByRole_shouldThrowJsonProcessingException(UserControllerTest.java:79)
+Please remove unnecessary stubbings or use 'lenient' strictness. More info: javadoc for UnnecessaryStubbingException class.
+	at org.mockito.junit.jupiter.MockitoExtension.afterEach(MockitoExtension.java:192)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+

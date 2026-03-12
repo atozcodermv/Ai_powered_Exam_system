@@ -1,10 +1,11 @@
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import { getActiveTeacher } from "../utils/teacherSession";
 
 const HeaderTeacher = () => {
   let navigate = useNavigate();
 
-  const teacher = JSON.parse(sessionStorage.getItem("active-teacher"));
+  const teacher = getActiveTeacher();
 
   const userLogout = () => {
     toast.success("Logged out!!!", {

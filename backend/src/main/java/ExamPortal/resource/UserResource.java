@@ -15,6 +15,7 @@ import ExamPortal.services.UserService;
 import ExamPortal.utility.Constants.UserRole;
 import ExamPortal.utility.Constants.ActiveStatus;
 import ExamPortal.utility.JwtUtils;
+import ExamPortal.utility.RegistrationValidationUtils;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -98,17 +99,42 @@ public class UserResource {
 			return new ResponseEntity<CommonApiResponse>(response, HttpStatus.BAD_REQUEST);
 		}
 
-		if (registerRequest.getEmailId() == null || registerRequest.getPassword() == null) {
+		registerRequest = normalizeRegistrationRequest(registerRequest);
+
+		if (registerRequest.getEmailId() == null
+				|| registerRequest.getPassword() == null
+				|| registerRequest.getPhoneNo() == null) {
 			response.setResponseMessage("Missing input");
 			response.setSuccess(false);
 
 			return new ResponseEntity<CommonApiResponse>(response, HttpStatus.BAD_REQUEST);
 		}
 
+		if (!RegistrationValidationUtils.isAllowedEmailDomain(registerRequest.getEmailId())) {
+			response.setResponseMessage(RegistrationValidationUtils.ALLOWED_EMAIL_DOMAINS_MESSAGE);
+			response.setSuccess(false);
+			return new ResponseEntity<CommonApiResponse>(response, HttpStatus.BAD_REQUEST);
+		}
+
 		User existingUser = this.userService.getUserByEmailid(registerRequest.getEmailId());
 
 		if (existingUser != null) {
-			response.setResponseMessage("User already register with this Email");
+			response.setResponseMessage("Email Id is already registered. Please use a different email address.");
+			response.setSuccess(false);
+
+			return new ResponseEntity<CommonApiResponse>(response, HttpStatus.BAD_REQUEST);
+		}
+
+		if (this.pendingRegistrationRepository.findByEmailIdIgnoreCase(registerRequest.getEmailId()).isPresent()) {
+			response.setResponseMessage("Email Id is already registered. Please use a different email address.");
+			response.setSuccess(false);
+
+			return new ResponseEntity<CommonApiResponse>(response, HttpStatus.BAD_REQUEST);
+		}
+
+		if (this.userService.getUserByPhoneNo(registerRequest.getPhoneNo()) != null
+				|| this.pendingRegistrationRepository.findByPhoneNo(registerRequest.getPhoneNo()).isPresent()) {
+			response.setResponseMessage("Contact Number is already registered. Please use a different mobile number.");
 			response.setSuccess(false);
 
 			return new ResponseEntity<CommonApiResponse>(response, HttpStatus.BAD_REQUEST);
@@ -161,7 +187,7 @@ public class UserResource {
 		String otp = generateOtp();
 		LocalDateTime now = LocalDateTime.now();
 		Optional<PendingRegistration> existingPendingRegistration =
-				this.pendingRegistrationRepository.findByEmailId(normalizedRequest.getEmailId());
+				this.pendingRegistrationRepository.findByEmailIdIgnoreCase(normalizedRequest.getEmailId());
 
 		PendingRegistration pendingRegistration = existingPendingRegistration.orElseGet(PendingRegistration::new);
 		pendingRegistration.setId(
@@ -568,13 +594,36 @@ public class UserResource {
 		}
 
 		Map<Integer, User> studentsById = new LinkedHashMap<>();
+		List<User> studentsForGrade = this.userService.getUsersByRoleAndGradeAndStatus(
+				UserRole.ROLE_STUDENT.value(),
+				grade,
+				ActiveStatus.ACTIVE.value());
+
+		for (User student : studentsForGrade) {
+			if (teacherId != null && teacherId != 0) {
+				if (student.getTeacher() != null && student.getTeacher().getId() == teacherId) {
+					studentsById.put(student.getId(), student);
+				}
+			} else {
+				studentsById.put(student.getId(), student);
+			}
+		}
+
 		for (User assignedTeacher : assignedTeachers) {
 			List<User> studentsForTeacher = this.userService.getUsersByRoleAndTeacherAndStatus(
 					UserRole.ROLE_STUDENT.value(),
 					assignedTeacher,
 					ActiveStatus.ACTIVE.value());
 			for (User student : studentsForTeacher) {
-				studentsById.put(student.getId(), student);
+				if (student.getGrade() == null) {
+					if (teacherId != null && teacherId != 0) {
+						if (student.getTeacher() != null && student.getTeacher().getId() == teacherId) {
+							studentsById.put(student.getId(), student);
+						}
+					} else {
+						studentsById.put(student.getId(), student);
+					}
+				}
 			}
 		}
 
@@ -594,6 +643,73 @@ public class UserResource {
 
 			userDtos.add(dto);
 
+		}
+
+		response.setUsers(userDtos);
+		response.setResponseMessage("Students Fetched Successfully");
+		response.setSuccess(true);
+
+		return new ResponseEntity<UserResponseDto>(response, HttpStatus.OK);
+	}
+
+	public ResponseEntity<UserResponseDto> getStudentsByTeacher(int teacherId) {
+
+		UserResponseDto response = new UserResponseDto();
+
+		if (teacherId == 0) {
+			response.setResponseMessage("Teacher Id missing");
+			response.setSuccess(false);
+			return new ResponseEntity<UserResponseDto>(response, HttpStatus.BAD_REQUEST);
+		}
+
+		User teacher = this.userService.getUserById(teacherId);
+
+		if (teacher == null || !UserRole.ROLE_TEACHER.value().equals(teacher.getRole())) {
+			response.setResponseMessage("Teacher not found");
+			response.setSuccess(false);
+			return new ResponseEntity<UserResponseDto>(response, HttpStatus.BAD_REQUEST);
+		}
+
+		List<Grade> grades = this.gradeService.getGradesByTeacherAndStatus(teacher, ActiveStatus.ACTIVE.value());
+		Map<Integer, User> studentsById = new LinkedHashMap<>();
+
+		// Fetch all students for each grade assigned to the teacher
+		for (Grade grade : grades) {
+			List<User> studentsForGrade = this.userService.getUsersByRoleAndGradeAndStatus(
+					UserRole.ROLE_STUDENT.value(),
+					grade,
+					ActiveStatus.ACTIVE.value());
+			
+			for (User student : studentsForGrade) {
+				if (student.getTeacher() != null && student.getTeacher().getId() == teacherId) {
+					studentsById.put(student.getId(), student);
+				}
+			}
+		}
+
+		// Also fetch students who are directly assigned to the teacher (might not have a grade yet)
+		List<User> studentsForTeacher = this.userService.getUsersByRoleAndTeacherAndStatus(
+				UserRole.ROLE_STUDENT.value(),
+				teacher,
+				ActiveStatus.ACTIVE.value());
+		
+		for (User student : studentsForTeacher) {
+			studentsById.put(student.getId(), student);
+		}
+
+		List<User> users = new ArrayList<>(studentsById.values());
+
+		if (users.isEmpty()) {
+			response.setResponseMessage("No Students Found");
+			response.setSuccess(false);
+			return new ResponseEntity<UserResponseDto>(response, HttpStatus.OK);
+		}
+
+		List<UserDto> userDtos = new ArrayList<>();
+
+		for (User u : users) {
+			UserDto dto = toUserDto(u);
+			userDtos.add(dto);
 		}
 
 		response.setUsers(userDtos);
@@ -735,28 +851,36 @@ public class UserResource {
 
 	private UserDto toUserDto(User user) {
 		Grade grade = null;
+		List<Grade> grades = new ArrayList<>();
 
 		if (user != null) {
 			if (UserRole.ROLE_TEACHER.value().equals(user.getRole())) {
-				List<Grade> grades = this.gradeService.getGradesByTeacherAndStatus(user, ActiveStatus.ACTIVE.value());
+				grades = this.gradeService.getGradesByTeacherAndStatus(user, ActiveStatus.ACTIVE.value());
 				if (!grades.isEmpty()) {
 					grade = grades.get(0);
 				}
-			} else if (user.getTeacher() != null) {
-				List<Grade> grades = this.gradeService.getGradesByTeacherAndStatus(user.getTeacher(), ActiveStatus.ACTIVE.value());
-				if (!grades.isEmpty()) {
-					grade = grades.get(0);
+			} else if (UserRole.ROLE_STUDENT.value().equals(user.getRole())) {
+				if (user.getGrade() != null) {
+					grade = user.getGrade();
+					grades = new ArrayList<>(List.of(grade));
+				} else if (user.getTeacher() != null) {
+					grades = this.gradeService.getGradesByTeacherAndStatus(user.getTeacher(), ActiveStatus.ACTIVE.value());
+					if (!grades.isEmpty()) {
+						grade = grades.get(0);
+					}
 				}
 			}
 		}
 
-		return UserDto.toUserDtoEntity(user, grade);
+		return UserDto.toUserDtoEntity(user, grade, grades);
 	}
 
 	private RegisterUserRequestDto validateRegistrationRequest(
 			RegisterUserRequestDto request,
 			CommonApiResponse response,
 			boolean ensureEmailNotRegistered) {
+
+		request = normalizeRegistrationRequest(request);
 
 		if (request == null) {
 			response.setResponseMessage("User is null");
@@ -770,13 +894,53 @@ public class UserResource {
 			return null;
 		}
 
+		if (!RegistrationValidationUtils.isAllowedEmailDomain(request.getEmailId())) {
+			response.setResponseMessage(RegistrationValidationUtils.ALLOWED_EMAIL_DOMAINS_MESSAGE);
+			response.setSuccess(false);
+			return null;
+		}
+
+		if (request.getPhoneNo() == null || request.getPhoneNo().isBlank()) {
+			response.setResponseMessage("Contact Number is required");
+			response.setSuccess(false);
+			return null;
+		}
+
+		if (!request.getPhoneNo().matches("^[6-9][0-9]{9}$")) {
+			response.setResponseMessage("Contact Number must be a valid 10-digit Indian mobile number");
+			response.setSuccess(false);
+			return null;
+		}
+
+		PendingRegistration pendingRegistrationByEmail = this.pendingRegistrationRepository
+				.findByEmailIdIgnoreCase(request.getEmailId())
+				.orElse(null);
+		PendingRegistration pendingRegistrationByPhone = this.pendingRegistrationRepository
+				.findByPhoneNo(request.getPhoneNo())
+				.orElse(null);
+
 		if (ensureEmailNotRegistered) {
 			User existingUser = this.userService.getUserByEmailid(request.getEmailId());
 			if (existingUser != null) {
-				response.setResponseMessage("User with this Email Id already registered!!!");
+				response.setResponseMessage("Email Id is already registered. Please use a different email address.");
 				response.setSuccess(false);
 				return null;
 			}
+		}
+
+		User existingPhoneUser = this.userService.getUserByPhoneNo(request.getPhoneNo());
+		if (existingPhoneUser != null) {
+			response.setResponseMessage("Contact Number is already registered. Please use a different mobile number.");
+			response.setSuccess(false);
+			return null;
+		}
+
+		if (pendingRegistrationByPhone != null
+				&& (pendingRegistrationByEmail == null
+				|| !pendingRegistrationByPhone.getId().equals(pendingRegistrationByEmail.getId()))) {
+			response.setResponseMessage("Contact Number is already registered. Please use a different mobile number.");
+			response.setSuccess(false);
+			return null;
 		}
 
 		if (request.getRole().equals(UserRole.ROLE_STUDENT.value())) {
@@ -827,6 +991,32 @@ public class UserResource {
 		return request;
 	}
 
+	private RegisterUserRequestDto normalizeRegistrationRequest(RegisterUserRequestDto request) {
+		if (request == null) {
+			return null;
+		}
+
+		request.setFirstName(trimToNull(request.getFirstName()));
+		request.setLastName(trimToNull(request.getLastName()));
+		request.setEmailId(RegistrationValidationUtils.normalizeEmail(request.getEmailId()));
+		request.setPassword(trimToNull(request.getPassword()));
+		request.setPhoneNo(RegistrationValidationUtils.normalizePhoneNo(request.getPhoneNo()));
+		request.setRole(trimToNull(request.getRole()));
+		request.setStreet(trimToNull(request.getStreet()));
+		request.setCity(trimToNull(request.getCity()));
+		request.setPincode(trimToNull(request.getPincode()));
+		return request;
+	}
+
+	private String trimToNull(String value) {
+		if (value == null) {
+			return null;
+		}
+
+		String trimmedValue = value.trim();
+		return trimmedValue.isEmpty() ? null : trimmedValue;
+	}
+
 	private User createUserFromRegistrationRequest(RegisterUserRequestDto request) {
 		User user = RegisterUserRequestDto.toUserEntity(request);
 		User teacher = null;
@@ -843,6 +1033,7 @@ public class UserResource {
 			}
 
 			user.setTeacher(teacher);
+			user.setGrade(grade);
 		}
 
 		user.setStatus(ActiveStatus.ACTIVE.value());
@@ -884,6 +1075,7 @@ public class UserResource {
 			}
 
 			user.setTeacher(teacher);
+			user.setGrade(grade);
 		}
 
 		user.setStatus(ActiveStatus.ACTIVE.value());
@@ -1011,3 +1203,4 @@ public class UserResource {
 	}
 
 }
+

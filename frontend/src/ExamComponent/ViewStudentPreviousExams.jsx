@@ -1,8 +1,5 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
-import React from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import { toast } from "react-toastify";
 import { config } from '../ConsantsFile/Constants';
 const url = config.url.BASE_URL;
 
@@ -11,17 +8,18 @@ const ViewStudentPreviousExams = () => {
   const student_jwtToken = sessionStorage.getItem("student-jwtToken");
   const student = JSON.parse(sessionStorage.getItem("active-student"));
 
-  let navigate = useNavigate();
-
   useEffect(() => {
     const getAllExams = async () => {
       const allExams = await retrieveAllExams(student.grade.id);
       if (allExams) {
-        setExams(allExams.exams);
+        setExams(allExams.exams || []);
       }
     };
 
     getAllExams();
+    const intervalId = setInterval(getAllExams, 30000);
+
+    return () => clearInterval(intervalId);
   }, []);
 
   const retrieveAllExams = async (gradeId) => {
@@ -33,10 +31,6 @@ const ViewStudentPreviousExams = () => {
     );
     console.log(response.data);
     return response.data;
-  };
-
-  const viewQuestions = (exam) => {
-    navigate("/exam/questions", { state: exam });
   };
 
   const formatDateFromEpoch = (epochTime) => {

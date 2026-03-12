@@ -6,6 +6,8 @@ import { ToastContainer, toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import { config } from "../ConsantsFile/Constants";
 import {
+  allowedDomainsMessage,
+  getRegistrationFieldErrorsFromMessage,
   showErrorToast,
   showValidationToast,
   validateUserRegistration,
@@ -125,13 +127,22 @@ const UserregisterForm = () => {
 
   const handleUserInput = (e) => {
     const { name, value } = e.target;
+    let nextValue = value;
+
+    if (name === "emailId") {
+      nextValue = value.trimStart().toLowerCase();
+    }
+
+    if (name === "phoneNo") {
+      nextValue = value.replace(/\D/g, "").slice(0, 10);
+    }
 
     setUser((prevUser) => {
-      const updatedUser = { ...prevUser, [name]: value };
+      const updatedUser = { ...prevUser, [name]: nextValue };
 
       if (name === "gradeId") {
         const currentSelectedGrade = uniqueGrades.find(
-          (grade) => String(grade?.id) === String(value)
+          (grade) => String(grade?.id) === String(nextValue)
         );
         const selectedTeachers = currentSelectedGrade?.teachers || [];
 
@@ -183,6 +194,12 @@ const UserregisterForm = () => {
             resendAvailableInSeconds: res.resendAvailableInSeconds || 0,
           });
         } else {
+          const serverErrors = getRegistrationFieldErrorsFromMessage(
+            res.responseMessage
+          );
+          if (Object.keys(serverErrors).length > 0) {
+            setErrors((prev) => ({ ...prev, ...serverErrors }));
+          }
           showErrorToast(res.responseMessage || "It seems server is down.");
         }
       })
@@ -315,7 +332,11 @@ const UserregisterForm = () => {
                     name="emailId"
                     onChange={handleUserInput}
                     value={user.emailId}
+                    maxLength={254}
                   />
+                  <div className="form-text">
+                    Allowed domains: {allowedDomainsMessage.replace("Email Id must use one of these domains: ", "")}
+                  </div>
                   {errors.emailId && (
                     <div className="validation-feedback">{errors.emailId}</div>
                   )}
@@ -343,12 +364,13 @@ const UserregisterForm = () => {
                     <b>Contact No</b>
                   </label>
                   <input
-                    type="text"
+                    type="tel"
                     className={`form-control ${errors.phoneNo ? "validation-input" : ""}`}
                     id="phoneNo"
                     name="phoneNo"
                     onChange={handleUserInput}
                     value={user.phoneNo}
+                    maxLength={10}
                   />
                   {errors.phoneNo && (
                     <div className="validation-feedback">{errors.phoneNo}</div>

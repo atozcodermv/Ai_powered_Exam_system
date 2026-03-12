@@ -1,6 +1,7 @@
 package ExamPortal.services;
 
 import ExamPortal.entities.User;
+import ExamPortal.entities.Grade;
 
 import java.util.List;
 
@@ -13,6 +14,8 @@ public interface UserService {
 	User getUserByEmailAndStatus(String emailId, String status);
 
 	User getUserByEmailid(String emailId);
+
+	User getUserByPhoneNo(String phoneNo);
 
 	User findByRoleAndStatusIn(String emailId, List<String> status);
 
@@ -29,6 +32,10 @@ public interface UserService {
 	List<User> getUsersByRoleAndTeacherAndStatus(String role, User teacher, String status);
 
 	List<User> getUsersByRoleAndTeacher(String role, User teacher);
+
+	List<User> getUsersByRoleAndGradeAndStatus(String role, Grade grade, String status);
+
+	List<User> getUsersByRoleAndGradeIsNullAndTeacherIsNotNullAndStatus(String role, String status);
 
 	void deleteUser(User user);
 	

@@ -89,6 +89,12 @@ public class UserController {
 		return userResource.getStudentsByGrade(gradeId, teacherId);
 	}
 
+	@GetMapping("/fetch/student/teacher-wise")
+	public ResponseEntity<UserResponseDto> fetchStudentsByTeacher(
+			@RequestParam("teacherId") int teacherId) {
+		return userResource.getStudentsByTeacher(teacherId);
+	}
+
 	@DeleteMapping("/delete/user-id")
 	// Api to delete the user by ID
 	public ResponseEntity<CommonApiResponse> deleteUserById(@RequestParam("userId") int userId) {

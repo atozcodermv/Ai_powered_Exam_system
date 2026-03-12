@@ -18,12 +18,15 @@ ExamPortal\utility\Constants$ExamSubmissionMessage.class
 ExamPortal\services\EmailService.class
 ExamPortal\dto\GradeResponseDto.class
 ExamPortal\utility\Helper.class
+ExamPortal\repositories\DescriptiveAnswerRepository.class
 ExamPortal\repositories\UserRepository.class
 ExamPortal\services\impl\CourseServiceImpl.class
 ExamPortal\controllers\StudentAnswerController.class
 ExamPortal\entities\UserLoginResponse.class
 ExamPortal\repositories\GradeRepository.class
 ExamPortal\controllers\CourseController.class
+ExamPortal\entities\DescriptiveQuestionRequest.class
+ExamPortal\utility\Constants$EvaluationStatus.class
 ExamPortal\exception\UserSaveFailedException.class
 ExamPortal\dto\ExamResponseDto.class
 ExamPortal\dto\RegisterUserRequestDto.class
@@ -31,14 +34,17 @@ ExamPortal\entities\UserLoginRequest.class
 ExamPortal\services\AddressService.class
 ExamPortal\dto\ChatHistoryResponseDto.class
 ExamPortal\filter\JwtAuthFilter.class
+ExamPortal\resource\DescriptiveExamResource.class
 ExamPortal\services\CourseService.class
 ExamPortal\config\CustomUserDetails.class
 ExamPortal\dto\QuestionAnswerResponseDto.class
 ExamPortal\services\impl\ExamResultServiceImpl.class
+ExamPortal\services\impl\DescriptiveAnswerServiceImpl.class
 ExamPortal\utility\Constants$UserRole.class
 ExamPortal\chat\ChatPresenceEvent.class
 ExamPortal\controllers\ChatbotController.class
 ExamPortal\resource\ChatbotResource.class
+ExamPortal\dto\AssignTeacherToGradeRequestDto.class
 ExamPortal\controllers\ExamController.class
 ExamPortal\exception\CourseSaveFailedException.class
 ExamPortal\resource\GradeResource.class
@@ -52,7 +58,6 @@ ExamPortal\entities\Address.class
 ExamPortal\entities\User.class
 ExamPortal\dto\ChatReceiptRequestDto.class
 ExamPortal\repositories\AddressRepository.class
-ExamPortal\repositories\ChatConversationMessageRepository.class
 ExamPortal\entities\Question.class
 ExamPortal\services\impl\AddressServiceImpl.class
 ExamPortal\chat\ChatMessage.class
@@ -77,6 +82,7 @@ ExamPortal\resource\ExamResultResource.class
 ExamPortal\entities\ExamResultResponse.class
 ExamPortal\entities\AddCourseRequest.class
 ExamPortal\controllers\ExamQuestionController.class
+ExamPortal\utility\Constants$ExamType.class
 ExamPortal\dto\ChatbotRequestDto.class
 ExamPortal\entities\Grade.class
 ExamPortal\repositories\ExamRepository.class
@@ -85,9 +91,11 @@ ExamPortal\utility\JwtUtils.class
 ExamPortal\config\WebConfig.class
 ExamPortal\services\ChatPresenceService.class
 ExamPortal\entities\Course.class
+ExamPortal\utility\RegistrationValidationUtils.class
 ExamPortal\dto\CourseResponseDto.class
 ExamPortal\config\CustomUserDetailsService.class
 ExamPortal\dto\UserDto.class
+ExamPortal\controllers\DescriptiveExamController.class
 ExamPortal\repositories\QuestionRepository.class
 ExamPortal\services\UserService.class
 ExamPortal\config\WebSocketPresenceListener.class
@@ -96,6 +104,7 @@ ExamPortal\utility\Constants.class
 ExamPortal\services\impl\StudentAnswerServiceImpl.class
 ExamPortal\utility\Constants$ExamResultStatus.class
 ExamPortal\repositories\StudentAnswerRepository.class
+ExamPortal\entities\DescriptiveQuestionRequest$DescriptiveQuestionPayload.class
 ExamPortal\dto\UserResponseDto.class
 ExamPortal\exception\GlobalExceptionHandler.class
 ExamPortal\repositories\CourseRepository.class
@@ -104,4 +113,3 @@ ExamPortal\exception\GradeSaveFailedException.class
 ExamPortal\services\StudentDoubtChatService.class
 ExamPortal\entities\AddExamRequest.class
 ExamPortal\dto\UserStatusUpdateRequestDto.class
-ExamPortal\entities\ChatConversationMessage.class

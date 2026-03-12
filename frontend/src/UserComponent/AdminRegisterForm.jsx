@@ -4,6 +4,8 @@ import "react-toastify/dist/ReactToastify.css";
 import { useNavigate } from "react-router-dom";
 import { config } from '../ConsantsFile/Constants';
 import {
+  allowedDomainsMessage,
+  getRegistrationFieldErrorsFromMessage,
   showErrorToast,
   showValidationToast,
   successToastOptions,
@@ -18,12 +20,23 @@ const AdminRegisterForm = () => {
   const [registerRequest, setRegisterRequest] = useState({
     emailId: "",
     password: "",
+    phoneNo: "",
   });
   const [errors, setErrors] = useState({});
 
   const handleUserInput = (e) => {
     const { name, value } = e.target;
-    setRegisterRequest((prev) => ({ ...prev, [name]: value }));
+    let nextValue = value;
+
+    if (name === "emailId") {
+      nextValue = value.trimStart().toLowerCase();
+    }
+
+    if (name === "phoneNo") {
+      nextValue = value.replace(/\D/g, "").slice(0, 10);
+    }
+
+    setRegisterRequest((prev) => ({ ...prev, [name]: nextValue }));
     setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
@@ -55,6 +68,12 @@ const AdminRegisterForm = () => {
               navigate("/home");
             }, 1400);
           } else {
+            const serverErrors = getRegistrationFieldErrorsFromMessage(
+              res.responseMessage
+            );
+            if (Object.keys(serverErrors).length > 0) {
+              setErrors((prev) => ({ ...prev, ...serverErrors }));
+            }
             showErrorToast(res.responseMessage || "It seems server is down.");
           }
         });
@@ -92,9 +111,30 @@ const AdminRegisterForm = () => {
                     name="emailId"
                     onChange={handleUserInput}
                     value={registerRequest.emailId}
+                    maxLength={254}
                   />
+                  <div className="form-text">
+                    Allowed domains: {allowedDomainsMessage.replace("Email Id must use one of these domains: ", "")}
+                  </div>
                   {errors.emailId && (
                     <div className="validation-feedback">{errors.emailId}</div>
+                  )}
+                </div>
+                <div className="mb-3 text-color">
+                  <label htmlFor="phoneNo" className="form-label">
+                    <b>Contact Number</b>
+                  </label>
+                  <input
+                    type="tel"
+                    className={`form-control ${errors.phoneNo ? "validation-input" : ""}`}
+                    id="phoneNo"
+                    name="phoneNo"
+                    onChange={handleUserInput}
+                    value={registerRequest.phoneNo}
+                    maxLength={10}
+                  />
+                  {errors.phoneNo && (
+                    <div className="validation-feedback">{errors.phoneNo}</div>
                   )}
                 </div>
                 <div className="mb-3 text-color">

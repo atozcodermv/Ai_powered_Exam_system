@@ -12,7 +12,7 @@ const DescriptiveQuestion = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const exam = location.state;
-  const existingQuestions = exam?.descriptiveQuestions || [];
+  const existingQuestions = useMemo(() => exam?.descriptiveQuestions || [], [exam]);
 
   const [questions, setQuestions] = useState([createEmptyQuestion()]);
   const [saving, setSaving] = useState(false);

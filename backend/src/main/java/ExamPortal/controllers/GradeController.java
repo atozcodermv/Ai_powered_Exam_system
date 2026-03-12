@@ -39,6 +39,11 @@ public class GradeController {
 	public ResponseEntity<GradeResponseDto> fetchAllGrade() {
 		return gradeResource.fetchAllGrade();
 	}
+
+	@GetMapping("/fetch/teacher")
+	public ResponseEntity<GradeResponseDto> fetchGradesByTeacherId(@RequestParam("teacherId") int teacherId) {
+		return gradeResource.fetchGradesByTeacherId(teacherId);
+	}
 	
 	@DeleteMapping("/delete")
 	// Api to delete grade

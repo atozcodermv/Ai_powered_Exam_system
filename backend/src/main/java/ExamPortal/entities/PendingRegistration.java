@@ -27,6 +27,7 @@ public class PendingRegistration {
 
 	private String plainPassword;
 
+	@Column(unique = true)
 	private String phoneNo;
 
 	private String role;

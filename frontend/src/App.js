@@ -17,7 +17,6 @@ import ViewAllStudents from "./UserComponent/ViewAllStudents";
 import UserProfile from "./UserComponent/UserProfile";
 import ViewStudentGradewise from "./UserComponent/ViewStudentGradewise";
 import ViewExamQuestions from "./ExamQuestionComponent/ViewExamQuestions";
-import DescriptiveQuestion from "./ExamQuestionComponent/DescriptiveQuestion";
 import AddExamForm from "./ExamComponent/AddExamForm";
 import ViewGradeUpcomingExams from "./ExamComponent/ViewGradeUpcomingExams";
 import ViewGradePreviousExams from "./ExamComponent/ViewGradePreviousExams";
@@ -30,7 +29,6 @@ import ViewStudentExamResults from "./ExamResultComponent/ViewStudentExamResults
 import ExamResult from "./ExamResultComponent/ExamResult";
 import ViewGradeWiseStudentExamResults from "./ExamResultComponent/ViewGradeWiseStudentExamResults";
 import ViewAllStudentExamResults from "./ExamResultComponent/ViewAllStudentExamResults";
-import EvaluateDescriptiveQuestion from "./ExamResultComponent/EvaluateDescriptiveQuestion";
 import ViewAllExams from "./ExamComponent/ViewAllExams";
 import StudentExamAttemptSpell from "./ExamComponent/StudentExamAttemptSpell";
 import StudentExamAttemptBlanks from "./ExamComponent/StudentExamAttemptBlanks";
@@ -38,6 +36,8 @@ import UserregisterForm from "./UserComponent/UserregisterForm";
 import Chatbot from "./ChatbotComponent/Chatbot";
 import ChatingStudent from "./ChatComponent/ChatingStudent";
 import ChatingTeacher from "./ChatComponent/ChatingTeacher";
+import DescriptiveQuestion from "./ExamQuestionComponent/DescriptiveQuestion";
+import EvaluateDescriptiveQuestion from "./ExamResultComponent/EvaluateDescriptiveQuestion";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
@@ -103,7 +103,7 @@ function App() {
               element={<ViewStudentOngoingExams/>}
           />
           <Route path="/exam/student/attempt" element={<StudentExamAttempt/>}/>
-          <Route path="/exam/student/attempt-descriptive" element={<StudentDescriptiveExamAttempt/>}/>
+          <Route path="/exam/student/descriptive/attempt" element={<StudentDescriptiveExamAttempt/>}/>
           <Route path="/exam/student/attemptSpell" element={<StudentExamAttemptSpell/>}/>
           <Route path="/exam/student/attemptBlanks" element={<StudentExamAttemptBlanks/>}/>
           <Route

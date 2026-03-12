@@ -47,9 +47,9 @@ public class Constants {
 	}
 	
 	public enum ExamResultStatus {
+	    PENDING("Pending"),
 	    PASS("Pass"),
-	    FAIL("Fail"),
-	    PENDING("Pending");
+	    FAIL("Fail");
 
 	    private final String status;
 
@@ -63,8 +63,8 @@ public class Constants {
 	}
 
 	public enum ExamType {
-		MCQ("MCQ"),
-		DESCRIPTIVE("DESCRIPTIVE");
+		OBJECTIVE("Objective"),
+		DESCRIPTIVE("Descriptive");
 
 		private final String type;
 

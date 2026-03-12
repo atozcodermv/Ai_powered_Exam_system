@@ -29,6 +29,7 @@ public class User implements UserDetails {
 	@JsonIgnore
 	private String password;
 
+	@Column(unique = true)
 	private String phoneNo;
 
 	private String role;
@@ -41,6 +42,11 @@ public class User implements UserDetails {
 	@JoinColumn(name = "teacher_id")
 	@JsonIgnoreProperties({"teacher", "password", "authorities", "enabled", "accountNonExpired", "accountNonLocked", "credentialsNonExpired", "username"})
 	private User teacher;
+
+	@ManyToOne
+	@JoinColumn(name = "grade_id")
+	@JsonIgnoreProperties({"teachers", "teacher"})
+	private Grade grade;
 
 	private String status;
 

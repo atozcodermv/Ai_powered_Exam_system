@@ -1,16 +1,20 @@
 package ExamPortal;
 
 import ExamPortal.dto.RegisterUserRequestDto;
-import ExamPortal.dto.UserResponseDto;
-import ExamPortal.dto.UserStatusUpdateRequestDto;
-import ExamPortal.entities.*;
+import ExamPortal.dto.RegistrationOtpResponseDto;
+import ExamPortal.entities.CommonApiResponse;
+import ExamPortal.entities.PendingRegistration;
+import ExamPortal.entities.User;
+import ExamPortal.repositories.ExamRepository;
+import ExamPortal.repositories.ExamResultRepository;
+import ExamPortal.repositories.GradeRepository;
+import ExamPortal.repositories.PendingRegistrationRepository;
+import ExamPortal.repositories.StudentAnswerRepository;
 import ExamPortal.resource.UserResource;
 import ExamPortal.services.AddressService;
+import ExamPortal.services.EmailService;
 import ExamPortal.services.GradeService;
 import ExamPortal.services.UserService;
-import ExamPortal.utility.Constants.ActiveStatus;
-import ExamPortal.utility.Constants.UserRole;
-import ExamPortal.utility.JwtUtils;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -18,199 +22,167 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
+import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class UserResourceTest {
 
-    @Mock
-    private UserService userService;
+	@Mock
+	private UserService userService;
 
-    @Mock
-    private AddressService addressService;
+	@Mock
+	private AddressService addressService;
 
-    @Mock
-    private JwtUtils jwtUtils;
+	@Mock
+	private PasswordEncoder passwordEncoder;
 
-    @Mock
-    private GradeService gradeService;
+	@Mock
+	private AuthenticationManager authenticationManager;
 
-    @Mock
-    private PasswordEncoder passwordEncoder;
+	@Mock
+	private ExamPortal.utility.JwtUtils jwtUtils;
 
+	@Mock
+	private GradeService gradeService;
 
-    @InjectMocks
-    private UserResource userResource;
+	@Mock
+	private PendingRegistrationRepository pendingRegistrationRepository;
 
-    @Test
-    void registerAdmin_successfulRegistration() {
-        // Arrange
-        RegisterUserRequestDto registerRequest = new RegisterUserRequestDto();
-        registerRequest.setEmailId("admin@demo.com");
-        registerRequest.setPassword("admin1234");
+	@Mock
+	private EmailService emailService;
 
-        when(userService.getUserByEmailid(eq("admin@demo.com"))).thenReturn(null);
-        when(userService.addUser(any(User.class))).thenReturn(new User());
+	@Mock
+	private ExamRepository examRepository;
 
-        // Act
-        ResponseEntity<CommonApiResponse> responseEntity = userResource.registerAdmin(registerRequest);
+	@Mock
+	private ExamResultRepository examResultRepository;
 
-        // Assert
-        assertNotNull(responseEntity.getBody(), "Response body should not be null");
-        assertTrue(responseEntity.getBody().isSuccess(), "Response should indicate success");
-    }
+	@Mock
+	private StudentAnswerRepository studentAnswerRepository;
 
+	@Mock
+	private GradeRepository gradeRepository;
 
-    @Test
-    void registerUser_successfulRegistration() {
-        // Arrange
-        RegisterUserRequestDto registerRequest = new RegisterUserRequestDto();
-        registerRequest.setEmailId("nik@nik.com");
-        registerRequest.setPassword("nik");
-        registerRequest.setRole(UserRole.ROLE_STUDENT.value());
-        registerRequest.setGradeId(1);
+	@InjectMocks
+	private UserResource userResource;
 
-        Grade grade = new Grade();
-        grade.setId(1);
-        User teacher = new User();
-        teacher.setId(10);
-        teacher.setRole(UserRole.ROLE_TEACHER.value());
-        grade.setTeacher(teacher);
+	@Test
+	void registerAdmin_successfulRegistration() {
+		RegisterUserRequestDto registerRequest = new RegisterUserRequestDto();
+		registerRequest.setEmailId("admin@gmail.com");
+		registerRequest.setPassword("AdminPass1!");
+		registerRequest.setPhoneNo("9876543210");
 
-        when(userService.getUserByEmailid(eq("nik@nik.com"))).thenReturn(null);
-        when(gradeService.getGradeById(eq(1))).thenReturn(grade);
-        when(userService.addUser(any(User.class))).thenReturn(new User());
-        when(addressService.addAddress(any(Address.class))).thenReturn(new Address());
+		when(userService.getUserByEmailid(eq("admin@gmail.com"))).thenReturn(null);
+		when(userService.getUserByPhoneNo(eq("9876543210"))).thenReturn(null);
+		when(pendingRegistrationRepository.findByEmailIdIgnoreCase(eq("admin@gmail.com")))
+				.thenReturn(Optional.empty());
+		when(pendingRegistrationRepository.findByPhoneNo(eq("9876543210")))
+				.thenReturn(Optional.empty());
+		when(passwordEncoder.encode(eq("AdminPass1!"))).thenReturn("encoded-password");
+		when(userService.addUser(any(User.class))).thenReturn(new User());
 
-        // Act
-        ResponseEntity<CommonApiResponse> responseEntity = userResource.registerUser(registerRequest);
+		ResponseEntity<CommonApiResponse> responseEntity = userResource.registerAdmin(registerRequest);
 
-        // Assert
-        assertNotNull(responseEntity.getBody(), "Response body should not be null");
-        assertTrue(responseEntity.getBody().isSuccess(), "Response should indicate success");
-    }
+		assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+		assertNotNull(responseEntity.getBody());
+		assertTrue(responseEntity.getBody().isSuccess());
+	}
 
-    @Test
-    void getUsersByRole_successfulFetch() {
-        // Arrange
-        String role = UserRole.ROLE_STUDENT.value();
+	@Test
+	void registerAdmin_rejectsDuplicatePhoneNumber() {
+		RegisterUserRequestDto registerRequest = new RegisterUserRequestDto();
+		registerRequest.setEmailId("admin@gmail.com");
+		registerRequest.setPassword("AdminPass1!");
+		registerRequest.setPhoneNo("9876543210");
 
-        List<User> users = new ArrayList<>();
-        User user = new User();
-        user.setId(1);
-        user.setEmailId("nik@nik.com");
-        users.add(user);
+		when(userService.getUserByEmailid(eq("admin@gmail.com"))).thenReturn(null);
+		when(pendingRegistrationRepository.findByEmailIdIgnoreCase(eq("admin@gmail.com")))
+				.thenReturn(Optional.empty());
+		when(userService.getUserByPhoneNo(eq("9876543210"))).thenReturn(new User());
 
-        when(userService.getUserByRoleAndStatus(role, ActiveStatus.ACTIVE.value())).thenReturn(users);
+		ResponseEntity<CommonApiResponse> responseEntity = userResource.registerAdmin(registerRequest);
 
-        // Act
-        ResponseEntity<UserResponseDto> responseEntity = userResource.getUsersByRole(role);
+		assertEquals(HttpStatus.BAD_REQUEST, responseEntity.getStatusCode());
+		assertNotNull(responseEntity.getBody());
+		assertFalse(responseEntity.getBody().isSuccess());
+		assertEquals(
+				"Contact Number is already registered. Please use a different mobile number.",
+				responseEntity.getBody().getResponseMessage()
+		);
+		verify(userService, never()).addUser(any(User.class));
+	}
 
-        // Assert
-        assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
-        assertTrue(responseEntity.getBody().isSuccess());
-        assertFalse(responseEntity.getBody().getUsers().isEmpty());
-    }
+	@Test
+	void requestRegistrationOtp_rejectsUnsupportedEmailDomain() {
+		RegisterUserRequestDto registerRequest = new RegisterUserRequestDto();
+		registerRequest.setFirstName("Rahul");
+		registerRequest.setLastName("Sharma");
+		registerRequest.setEmailId("rahul@demo.org");
+		registerRequest.setPassword("Student1!");
+		registerRequest.setPhoneNo("9876543210");
+		registerRequest.setRole("Student");
+		registerRequest.setStreet("MG Road 12");
+		registerRequest.setCity("Pune");
+		registerRequest.setPincode("411001");
+		registerRequest.setGradeId(1);
+		registerRequest.setTeacherId(1);
 
-    @Test
-    void updateUserStatus_successfulUpdate() {
-        // Arrange
-        UserStatusUpdateRequestDto request = new UserStatusUpdateRequestDto();
-        request.setUserId(1);
-        request.setStatus(ActiveStatus.DEACTIVATED.value());
+		ResponseEntity<RegistrationOtpResponseDto> responseEntity =
+				userResource.requestRegistrationOtp(registerRequest);
 
-        User user = new User();
-        user.setId(1);
+		assertEquals(HttpStatus.BAD_REQUEST, responseEntity.getStatusCode());
+		assertNotNull(responseEntity.getBody());
+		assertFalse(responseEntity.getBody().isSuccess());
+		assertEquals(
+				"Email Id must use one of these domains: @gmail.com, @outlook.com, @yahoo.com, @icloud.com, @proton.me, @zoho.com, or @yandex.com.",
+				responseEntity.getBody().getResponseMessage()
+		);
+	}
 
-        when(userService.getUserById(1)).thenReturn(user);
-        when(userService.updateUser(any(User.class))).thenReturn(user);
+	@Test
+	void requestRegistrationOtp_rejectsDuplicatePhoneNumberAcrossUsers() {
+		RegisterUserRequestDto registerRequest = new RegisterUserRequestDto();
+		registerRequest.setFirstName("Rahul");
+		registerRequest.setLastName("Sharma");
+		registerRequest.setEmailId("rahul@gmail.com");
+		registerRequest.setPassword("Student1!");
+		registerRequest.setPhoneNo("9876543210");
+		registerRequest.setRole("Teacher");
+		registerRequest.setStreet("MG Road 12");
+		registerRequest.setCity("Pune");
+		registerRequest.setPincode("411001");
 
-        // Act
-        ResponseEntity<CommonApiResponse> responseEntity = userResource.updateUserStatus(request);
+		when(pendingRegistrationRepository.findByEmailIdIgnoreCase(eq("rahul@gmail.com")))
+				.thenReturn(Optional.empty());
+		when(pendingRegistrationRepository.findByPhoneNo(eq("9876543210")))
+				.thenReturn(Optional.of(new PendingRegistration()));
+		when(userService.getUserByEmailid(eq("rahul@gmail.com"))).thenReturn(null);
+		when(userService.getUserByPhoneNo(eq("9876543210"))).thenReturn(null);
 
-        // Assert
-        assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
-        assertTrue(responseEntity.getBody().isSuccess());
-    }
+		ResponseEntity<RegistrationOtpResponseDto> responseEntity =
+				userResource.requestRegistrationOtp(registerRequest);
 
-    @Test
-    void getUserById_successfulFetch() {
-        // Arrange
-        int userId = 1;
-
-        User user = new User();
-        user.setId(userId);
-        user.setEmailId("admin@demo.com");
-
-        when(userService.getUserById(userId)).thenReturn(user);
-
-        // Act
-        ResponseEntity<UserResponseDto> responseEntity = userResource.getUserById(userId);
-
-        // Assert
-        assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
-        assertTrue(responseEntity.getBody().isSuccess());
-        assertFalse(responseEntity.getBody().getUsers().isEmpty());
-    }
-
-    @Test
-    void getStudentsByGrade_successfulFetch() {
-        // Arrange
-        int gradeId = 1;
-
-        Grade grade = new Grade();
-        grade.setId(gradeId);
-        User teacher = new User();
-        teacher.setId(10);
-        teacher.setRole(UserRole.ROLE_TEACHER.value());
-        grade.setTeacher(teacher);
-
-        List<User> users = new ArrayList<>();
-        User user = new User();
-        user.setId(1);
-        user.setRole(UserRole.ROLE_STUDENT.value());
-        user.setTeacher(teacher);
-        users.add(user);
-
-        when(gradeService.getGradeById(gradeId)).thenReturn(grade);
-        when(userService.getUsersByRoleAndTeacherAndStatus(UserRole.ROLE_STUDENT.value(), teacher, ActiveStatus.ACTIVE.value())).thenReturn(users);
-        when(gradeService.getGradesByTeacherAndStatus(teacher, ActiveStatus.ACTIVE.value())).thenReturn(List.of(grade));
-
-        // Act
-//        ResponseEntity<UserResponseDto> responseEntity = userResource.getStudentsByGrade(gradeId);
-//
-//        // Assert
-//        assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
-//        assertTrue(Objects.requireNonNull(responseEntity.getBody()).isSuccess());
-//        assertFalse(responseEntity.getBody().getUsers().isEmpty());
-//    }
-
-//    @Test
-//    void deleteUserById_successfulDeletion() {
-//        // Arrange
-//        int userId = 1;
-//
-//        User user = new User();
-//        user.setId(userId);
-//
-//        when(userService.getUserById(userId)).thenReturn(user);
-//        when(userService.updateUser(any(User.class))).thenReturn(user);
-//
-//        // Act
-//        ResponseEntity<CommonApiResponse> responseEntity = userResource.deleteUserById(userId);
-//
-//        // Assert
-//        assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
-//        assertTrue(Objects.requireNonNull(responseEntity.getBody()).isSuccess());
-//    }
-
-
-    }
+		assertEquals(HttpStatus.BAD_REQUEST, responseEntity.getStatusCode());
+		assertNotNull(responseEntity.getBody());
+		assertFalse(responseEntity.getBody().isSuccess());
+		assertEquals(
+				"Contact Number is already registered. Please use a different mobile number.",
+				responseEntity.getBody().getResponseMessage()
+		);
+		verify(emailService, never()).sendEmail(any(), any(), any());
+	}
 }

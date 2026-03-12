@@ -1,40 +1,87 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
-import React from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import { toast } from "react-toastify";
+import { useNavigate } from "react-router-dom";
 import { config } from '../ConsantsFile/Constants';
+import { ToastContainer, toast } from "react-toastify";
+import PageStateMessage from "../CommonComponent/PageStateMessage";
+import { getActiveTeacher, getTeacherGradeGuardMessage } from "../utils/teacherSession";
 const url = config.url.BASE_URL;
 
 const ViewGradeWiseStudentExamResults = () => {
   const [results, setResults] = useState([]);
-  const teacher_jwtToken = sessionStorage.getItem("teacher-jwtToken");
-  const teacher = JSON.parse(sessionStorage.getItem("active-teacher"));
+  const [grades, setGrades] = useState([]);
+  const [selectedGradeId, setSelectedGradeId] = useState("");
+  const [pageError, setPageError] = useState("");
+  const teacher = getActiveTeacher();
 
   let navigate = useNavigate();
 
   useEffect(() => {
+    const fetchGrades = async () => {
+      const guardMessage = getTeacherGradeGuardMessage(teacher);
+      if (guardMessage) {
+        setPageError(guardMessage);
+        return;
+      }
+      try {
+        const response = await axios.get(url + "/grade/fetch/teacher?teacherId=" + teacher.id);
+        if (response.data?.success) {
+          const fetchedGrades = response.data.grades || [];
+          setGrades(fetchedGrades);
+          if (fetchedGrades.length > 0) {
+            setSelectedGradeId(fetchedGrades[0].id);
+          } else {
+            setPageError("No grades assigned to this teacher.");
+          }
+        } else {
+          setPageError(response.data?.responseMessage || "Failed to fetch grades.");
+        }
+      } catch (error) {
+        console.error(error);
+        setPageError("Unable to load grades right now.");
+      }
+    };
+    fetchGrades();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
     const getAllResults = async () => {
-      const allResults = await retrieveAllExamResults();
-      if (allResults) {
-        setResults(allResults.results);
+      if (!selectedGradeId) return;
+      try {
+        const response = await axios.get(
+          url + "/exam/result/fetch/grade-wise?gradeId=" +
+            selectedGradeId
+        );
+        const allResults = response.data;
+        if (allResults?.success) {
+          setResults(allResults.results || []);
+        } else {
+          setResults([]);
+          if (allResults?.responseMessage !== "No Exam Result Found" && allResults?.responseMessage !== "No Students Found") {
+            toast.error(allResults?.responseMessage || "Unable to fetch exam results.", {
+              position: "top-center",
+              autoClose: 2000,
+            });
+          }
+        }
+        setPageError("");
+      } catch (error) {
+        console.error(error);
+        toast.error("Unable to load exam results right now. Please try again later.", {
+          position: "top-center",
+          autoClose: 2000,
+        });
+        setResults([]);
       }
     };
 
     getAllResults();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedGradeId]);
 
-  const retrieveAllExamResults = async () => {
-    const response = await axios.get(
-      url + "/exam/result/fetch/grade-wise?gradeId=" +
-        teacher.grade.id
-    );
-    console.log(response.data);
-    return response.data;
-  };
-
-  const viewExamResult = (resullt) => {
-    navigate("/exam/student/result", { state: resullt });
+  const viewExamResult = (result) => {
+    navigate("/exam/student/result", { state: result });
   };
 
   const formatDateFromEpoch = (epochTime) => {
@@ -45,6 +92,15 @@ const ViewGradeWiseStudentExamResults = () => {
   };
 
   // sending added exam object
+
+  if (pageError) {
+    return (
+      <PageStateMessage
+        title="Student Results Unavailable"
+        message={pageError}
+      />
+    );
+  }
 
   return (
     <div className="mt-3">
@@ -69,6 +125,24 @@ const ViewGradeWiseStudentExamResults = () => {
             overflowY: "auto",
           }}
         >
+          {grades.length > 0 && (
+            <div className="mb-4 d-flex align-items-center justify-content-between p-3 bg-light rounded shadow-sm border">
+               <h5 className="mb-0 text-color fw-bold">Filter By Grade</h5>
+               <select
+                 className="form-select border-color text-color fw-bold shadow-sm"
+                 style={{ width: "250px", cursor: "pointer", appearance: "auto" }}
+                 value={selectedGradeId}
+                 onChange={(e) => setSelectedGradeId(e.target.value)}
+               >
+                 {grades.map((g) => (
+                   <option key={g.id} value={g.id}>
+                     {g.name}
+                   </option>
+                 ))}
+               </select>
+            </div>
+          )}
+
           <div className="table-responsive">
             <table className="table table-hover text-color text-center">
               <thead className="table-bordered border-color bg-color custom-bg-text">
@@ -83,78 +157,88 @@ const ViewGradeWiseStudentExamResults = () => {
                 </tr>
               </thead>
               <tbody>
-                {results.map((result) => {
-                  return (
-                    <tr>
-                      <td>
-                        <b>{result.exam.name}</b>
-                      </td>
-                      <td>
-                        <b>{result.exam.grade.name}</b>
-                      </td>
-                      <td>
-                        <b>{result.exam.course.name}</b>
-                      </td>
-                      <td>
-                        <b>
-                          {formatDateFromEpoch(result.exam.startTime) 
-                          // +  "-" +  formatDateFromEpoch(result.exam.endTime)
-                          }
-                        </b>
-                      </td>
-                      <td>
-                        <b>
-                          {result.student.firstName +
-                            " " +
-                            result.student.lastName}
-                        </b>
-                      </td>
-                      <td>
-                        {(() => {
-                          if (result.resultStatus === "Pending" || result.evaluationStatus === "Pending") {
-                            return (
-                              <div>
-                                <b className="text-warning">Pending</b>
-                              </div>
-                            );
-                          }
-                          if (result.resultStatus === "Pass") {
-                            return (
-                              <div>
-                                <b className="text-success">
-                                  {result.resultStatus}
-                                </b>
-                              </div>
-                            );
-                          } else {
-                            return (
-                              <div>
-                                <b className="text-danger">
-                                  {result.resultStatus}
-                                </b>
-                              </div>
-                            );
-                          }
-                        })()}
-                      </td>
-                      <td>
-                        <div>
-                          <button
-                            onClick={(e) => viewExamResult(result)}
-                            className="btn btn-sm bg-color custom-bg-text ms-2"
-                          >
-                            View Result
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
+                {results.length === 0 ? (
+                  <tr>
+                    <td colSpan="7" className="text-center">
+                      <b className="text-secondary">No Exam Results Found for this Grade</b>
+                    </td>
+                  </tr>
+                ) : (
+                  results.map((result) => {
+                    return (
+                      <tr key={result.id}>
+                        <td>
+                          <b>{result.exam.name}</b>
+                        </td>
+                        <td>
+                          <b>{result.exam.grade.name}</b>
+                        </td>
+                        <td>
+                          <b>{result.exam.course.name}</b>
+                        </td>
+                        <td>
+                          <b>
+                            {formatDateFromEpoch(result.exam.startTime) 
+                            // +  "-" +  formatDateFromEpoch(result.exam.endTime)
+                            }
+                          </b>
+                        </td>
+                        <td>
+                          <b>
+                            {result.student.firstName +
+                              " " +
+                              result.student.lastName}
+                          </b>
+                        </td>
+                        <td>
+                          {(() => {
+                            if (result.resultStatus === "Pass") {
+                              return (
+                                <div>
+                                  <b className="text-success">
+                                    {result.resultStatus}
+                                  </b>
+                                </div>
+                              );
+                            } else if (result.resultStatus === "Pending") {
+                              return (
+                                <div>
+                                  <b className="text-warning">
+                                    {result.resultStatus}
+                                  </b>
+                                </div>
+                              );
+                            } else {
+                              return (
+                                <div>
+                                  <b className="text-danger">
+                                    {result.resultStatus}
+                                  </b>
+                                </div>
+                              );
+                            }
+                          })()}
+                        </td>
+                        <td>
+                          <div>
+                            <button
+                              onClick={(e) => viewExamResult(result)}
+                              className="btn btn-sm bg-color custom-bg-text ms-2"
+                            >
+                              View Result
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
               </tbody>
             </table>
           </div>
         </div>
       </div>
+      <ToastContainer />
     </div>
   );
 };

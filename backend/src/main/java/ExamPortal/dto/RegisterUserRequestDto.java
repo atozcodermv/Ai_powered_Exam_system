@@ -29,6 +29,12 @@ public class RegisterUserRequestDto {
 	@Email(message = "Email Id must be a valid email address", groups = {AdminValidationGroup.class, UserValidationGroup.class})
 	@Size(max = 254, message = "Email Id must not exceed 254 characters", groups = {AdminValidationGroup.class, UserValidationGroup.class})
 	@Pattern(regexp = "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$", message = "Email Id format is invalid", groups = {AdminValidationGroup.class, UserValidationGroup.class})
+	@Pattern(
+			regexp = "^[A-Za-z0-9+_.-]+@(gmail\\.com|outlook\\.com|yahoo\\.com|icloud\\.com|proton\\.me|zoho\\.com|yandex\\.com)$",
+			flags = Pattern.Flag.CASE_INSENSITIVE,
+			message = "Email Id must use one of these domains: @gmail.com, @outlook.com, @yahoo.com, @icloud.com, @proton.me, @zoho.com, or @yandex.com.",
+			groups = {AdminValidationGroup.class, UserValidationGroup.class}
+	)
 	private String emailId;
 
 	@NotBlank(message = "Password is required", groups = {AdminValidationGroup.class, UserValidationGroup.class})
@@ -40,8 +46,12 @@ public class RegisterUserRequestDto {
 	)
 	private String password;
 
-	@NotBlank(message = "Contact Number is required", groups = UserValidationGroup.class)
-	@Pattern(regexp = "^[6-9][0-9]{9}$", message = "Contact Number must be a valid 10-digit Indian mobile number", groups = UserValidationGroup.class)
+	@NotBlank(message = "Contact Number is required", groups = {AdminValidationGroup.class, UserValidationGroup.class})
+	@Pattern(
+			regexp = "^[6-9][0-9]{9}$",
+			message = "Contact Number must be a valid 10-digit Indian mobile number",
+			groups = {AdminValidationGroup.class, UserValidationGroup.class}
+	)
 	private String phoneNo;
 
 	@NotBlank(message = "Role is required", groups = UserValidationGroup.class)

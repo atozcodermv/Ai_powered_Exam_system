@@ -3,12 +3,23 @@ import { toast } from "react-toastify";
 
 const nameRegex = /^[A-Za-z]{2,50}$/;
 const emailRegex = /^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$/;
+export const allowedEmailDomains = [
+  "gmail.com",
+  "outlook.com",
+  "yahoo.com",
+  "icloud.com",
+  "proton.me",
+  "zoho.com",
+  "yandex.com",
+];
 const passwordRegex =
   /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,16}$/;
 const phoneRegex = /^[6-9][0-9]{9}$/;
 const streetRegex = /^[A-Za-z0-9 ,.-]{5,100}$/;
 const cityRegex = /^[A-Za-z ]{2,50}$/;
 const pincodeRegex = /^[1-9][0-9]{5}$/;
+export const allowedDomainsMessage =
+  "Email Id must use one of these domains: @gmail.com, @outlook.com, @yahoo.com, @icloud.com, @proton.me, @zoho.com, or @yandex.com.";
 
 const popupBaseStyle = {
   padding: "0.35rem 0.15rem",
@@ -79,6 +90,37 @@ export const showErrorToast = (message) => {
   );
 };
 
+const hasAllowedEmailDomain = (emailId) => {
+  const normalizedEmail = String(emailId || "").trim().toLowerCase();
+  const atIndex = normalizedEmail.lastIndexOf("@");
+
+  if (atIndex === -1) {
+    return false;
+  }
+
+  const domain = normalizedEmail.slice(atIndex + 1);
+  return allowedEmailDomains.includes(domain);
+};
+
+export const getRegistrationFieldErrorsFromMessage = (message) => {
+  const normalizedMessage = String(message || "").toLowerCase();
+  const errors = {};
+
+  if (normalizedMessage.includes("email")) {
+    errors.emailId = message;
+  }
+
+  if (
+    normalizedMessage.includes("contact number") ||
+    normalizedMessage.includes("mobile number") ||
+    normalizedMessage.includes("phone")
+  ) {
+    errors.phoneNo = message;
+  }
+
+  return errors;
+};
+
 export const validateAdminRegistration = (form) => {
   const errors = {};
 
@@ -86,8 +128,10 @@ export const validateAdminRegistration = (form) => {
     errors.emailId = "Email Id is required.";
   } else if (form.emailId.length > 254) {
     errors.emailId = "Email Id must not exceed 254 characters.";
-  } else if (!emailRegex.test(form.emailId)) {
+  } else if (!emailRegex.test(form.emailId.trim())) {
     errors.emailId = "Enter a valid email address.";
+  } else if (!hasAllowedEmailDomain(form.emailId)) {
+    errors.emailId = allowedDomainsMessage;
   }
 
   if (!form.password?.trim()) {
@@ -95,6 +139,13 @@ export const validateAdminRegistration = (form) => {
   } else if (!passwordRegex.test(form.password)) {
     errors.password =
       "Password must be 8-16 characters and include uppercase, lowercase, number, and special character.";
+  }
+
+  if (!form.phoneNo?.trim()) {
+    errors.phoneNo = "Contact Number is required.";
+  } else if (!phoneRegex.test(form.phoneNo.trim())) {
+    errors.phoneNo =
+      "Contact Number must be a valid 10-digit Indian mobile number.";
   }
 
   return errors;
@@ -126,6 +177,8 @@ export const validateUserRegistration = (
     errors.emailId = "Email Id must not exceed 254 characters.";
   } else if (!emailRegex.test(form.emailId.trim())) {
     errors.emailId = "Enter a valid email address.";
+  } else if (!hasAllowedEmailDomain(form.emailId)) {
+    errors.emailId = allowedDomainsMessage;
   }
 
   if (!form.password?.trim()) {

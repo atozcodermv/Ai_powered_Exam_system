@@ -1,60 +1,109 @@
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import axios from "axios";
-import React from "react";
 import { useNavigate } from "react-router-dom";
-import { toast } from "react-toastify";
-import { config } from '../ConsantsFile/Constants';
+import { config } from "../ConsantsFile/Constants";
+import PageStateMessage from "../CommonComponent/PageStateMessage";
+import {
+  getActiveTeacher,
+  getTeacherAssignedGrades,
+  getTeacherGradeGuardMessage,
+  getTeacherPrimaryGrade,
+} from "../utils/teacherSession";
+
 const url = config.url.BASE_URL;
 
 const ViewGradePreviousExams = () => {
   const [exams, setExams] = useState([]);
-  const teacher = JSON.parse(sessionStorage.getItem("active-teacher"));
+  const [pageError, setPageError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const teacher = getActiveTeacher();
+  const teacherId = teacher?.id;
+  const assignedGrades = getTeacherAssignedGrades(teacher);
+  const primaryGrade = getTeacherPrimaryGrade(teacher);
+  const guardMessage = getTeacherGradeGuardMessage(teacher);
+  const [selectedGradeId, setSelectedGradeId] = useState(primaryGrade?.id || "");
 
-  let navigate = useNavigate();
+  const navigate = useNavigate();
+
+  const selectedGrade = useMemo(
+    () => assignedGrades.find((grade) => String(grade.id) === String(selectedGradeId)) || null,
+    [assignedGrades, selectedGradeId]
+  );
+
+  useEffect(() => {
+    if (!selectedGradeId && primaryGrade?.id) {
+      setSelectedGradeId(primaryGrade.id);
+    }
+  }, [primaryGrade?.id, selectedGradeId]);
 
   useEffect(() => {
     const getAllExams = async () => {
-      if (!teacher?.grade?.id) {
-        toast.error("Teacher grade details are missing.");
+      if (guardMessage) {
+        setPageError(guardMessage);
         return;
       }
 
+      if (!selectedGradeId) {
+        setExams([]);
+        setPageError("");
+        return;
+      }
+
+      setIsLoading(true);
+
       try {
-        const allExams = await retrieveAllExams(teacher.grade.id);
-        if (allExams) {
+        const response = await axios.get(
+          `${url}/exam/fetch/previous/grade-wise?gradeId=${selectedGradeId}&role=`
+        );
+        const allExams = response.data;
+        if (allExams?.success) {
           setExams(allExams.exams || []);
+          setPageError("");
+          return;
         }
+
+        if (allExams?.responseMessage === "No Exams found") {
+          setExams([]);
+          setPageError("");
+          return;
+        }
+
+        setPageError(allExams?.responseMessage || "Unable to fetch previous exams.");
       } catch (error) {
         console.error(error);
-        toast.error("Unable to load previous exams.");
+        setPageError("Unable to load previous exams right now. Please try again later.");
+      } finally {
+        setIsLoading(false);
       }
     };
 
     getAllExams();
-  }, [teacher]);
+    const intervalId = setInterval(getAllExams, 30000);
 
-  const retrieveAllExams = async (gradeId) => {
-    const response = await axios.get(
-      url + "/exam/fetch/previous/grade-wise?gradeId=" +
-        gradeId +
-        "&role=Teacher"
-    );
-    console.log(response.data);
-    return response.data;
-  };
+    return () => clearInterval(intervalId);
+  }, [guardMessage, selectedGradeId, teacherId]);
 
   const viewQuestions = (exam) => {
-    navigate("/exam/questions", { state: exam });
+    const nextRoute =
+      exam.examType === "Descriptive"
+        ? "/exam/descriptivequestion"
+        : "/exam/questions";
+    navigate(nextRoute, { state: exam });
   };
 
   const formatDateFromEpoch = (epochTime) => {
     const date = new Date(Number(epochTime));
-    const formattedDate = date.toLocaleString(); // Adjust the format as needed
-
-    return formattedDate;
+    return date.toLocaleString();
   };
 
-  // sending added exam object
+  if (pageError) {
+    return (
+      <PageStateMessage
+        title="Previous Exams Unavailable"
+        message={pageError}
+      />
+    );
+  }
 
   return (
     <div className="mt-3">
@@ -79,55 +128,86 @@ const ViewGradePreviousExams = () => {
             overflowY: "auto",
           }}
         >
-          <div className="table-responsive">
-            <table className="table table-hover text-color text-center">
-              <thead className="table-bordered border-color bg-color custom-bg-text">
-                <tr>
-                  <th scope="col">Exam</th>
-                  <th scope="col">Course</th>
-                  <th scope="col">Exam Scheduled</th>
-                  <th scope="col">Added Time</th>
-                  <th scope="col">Added By</th>
-                  <th scope="col">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {exams.map((exam) => {
-                  return (
-                    <tr>
-                      <td>
-                        <b>{exam.name}</b>
-                      </td>
-                      <td>
-                        <b>{exam.course.name}</b>
-                      </td>
-                      <td>
-                        <b>
-                          {formatDateFromEpoch(exam.startTime) +
-                            "-" +
-                            formatDateFromEpoch(exam.endTime)}
-                        </b>
-                      </td>
-                      <td>
-                        <b>{formatDateFromEpoch(exam.addedDateTime)}</b>
-                      </td>
-                      <td>
-                        <b>{exam.teacher.firstName}</b>
-                      </td>
-                      <td>
-                        <button
-                          onClick={() => viewQuestions(exam)}
-                          className="btn btn-sm bg-color custom-bg-text ms-2"
-                        >
-                          View Questions
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+          <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+            <div>
+              <b className="text-color">Filter by grade</b>
+            </div>
+            <div style={{ minWidth: "260px" }}>
+              <select
+                className="form-control"
+                value={selectedGradeId}
+                onChange={(event) => setSelectedGradeId(event.target.value)}
+              >
+                {assignedGrades.map((grade) => (
+                  <option key={grade.id} value={grade.id}>
+                    {grade.name}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
+
+          {isLoading ? (
+            <div className="text-center text-muted py-4">Loading exams...</div>
+          ) : exams.length === 0 ? (
+            <div className="text-center text-muted py-4">
+              No previous exams found for {selectedGrade?.name || "the selected grade"}.
+            </div>
+          ) : (
+            <div className="table-responsive">
+              <table className="table table-hover text-color text-center">
+                <thead className="table-bordered border-color bg-color custom-bg-text">
+                  <tr>
+                    <th scope="col">Exam</th>
+                    <th scope="col">Grade</th>
+                    <th scope="col">Course</th>
+                    <th scope="col">Exam Scheduled</th>
+                    <th scope="col">Added Time</th>
+                    <th scope="col">Added By</th>
+                    <th scope="col">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {exams.map((exam) => {
+                    return (
+                      <tr key={exam.id}>
+                        <td>
+                          <b>{exam.name}</b>
+                        </td>
+                        <td>
+                          <b>{exam.grade?.name}</b>
+                        </td>
+                        <td>
+                          <b>{exam.course.name}</b>
+                        </td>
+                        <td>
+                          <b>
+                            {formatDateFromEpoch(exam.startTime) +
+                              "-" +
+                              formatDateFromEpoch(exam.endTime)}
+                          </b>
+                        </td>
+                        <td>
+                          <b>{formatDateFromEpoch(exam.addedDateTime)}</b>
+                        </td>
+                        <td>
+                          <b>{exam.teacher.firstName}</b>
+                        </td>
+                        <td>
+                          <button
+                            onClick={() => viewQuestions(exam)}
+                            className="btn btn-sm bg-color custom-bg-text ms-2"
+                          >
+                            View Questions
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -135,3 +215,5 @@ const ViewGradePreviousExams = () => {
 };
 
 export default ViewGradePreviousExams;
+
+

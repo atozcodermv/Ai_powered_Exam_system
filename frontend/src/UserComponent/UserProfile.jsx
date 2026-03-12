@@ -1,13 +1,21 @@
-import { useParams, useNavigate, Link } from "react-router-dom";
 import { useLocation } from "react-router-dom";
+import { getTeacherAssignedGrades } from "../utils/teacherSession";
 
 const UserProfile = () => {
   const location = useLocation();
-  var user = location.state; // use this in case of Student & Teacher
+  const user = location.state;
+  const teacherGrades = user?.role === "Teacher" ? getTeacherAssignedGrades(user) : [];
+  const gradeLabel =
+    user?.role === "Teacher"
+      ? teacherGrades.length
+        ? teacherGrades.map((grade) => grade.name).join(", ")
+        : "-"
+      : user?.grade
+      ? user.grade.name
+      : "-";
 
   return (
     <div>
-      {/* User Profile Card */}
       <div className="d-flex align-items-center justify-content-center ms-5 mt-1 me-5 mb-3">
         <div
           className="card rounded-card h-100 shadow-lg"
@@ -62,7 +70,7 @@ const UserProfile = () => {
 
               <div className="col-md-4">
                 <p className="mb-2">
-                  <b>Grade:</b> {user.grade ? user.grade.name : "-"}
+                  <b>{user?.role === "Teacher" ? "Grades" : "Grade"}:</b> {gradeLabel}
                 </p>
               </div>
             </div>

@@ -1,24 +1,12 @@
-import { useState, useEffect } from "react";
 import QuestionCard from "./QuestionCard";
 import QuestionSpellCard from "./QuestionSpellCard";
-import "../ExamComponent/descriptive-exam.css";
+import DescriptiveResultReview from "../ExamResultComponent/DescriptiveResultReview";
 
-const ViewAllQuestions = (props) => {
-  const [exam, setExam] = useState(props.exam);
-
-  useEffect(() => {
-    setExam(props.exam);
-  }, [props.exam]);
-
-  if (!exam) {
-    return null;
-  }
-
-  const isDescriptive = exam.examType === "DESCRIPTIVE";
-  const descriptiveQuestions = exam.descriptiveQuestions || [];
+const ViewAllQuestions = ({ exam }) => {
+  const questions = exam?.examType === "Descriptive" ? [] : exam?.questions || [];
 
   return (
-    <div className="container-fluid mt-2">
+    <div className="container-fluid mt-2 px-0">
       <div className="form-card border-color">
         <div className="container-fluid">
           <div
@@ -28,30 +16,37 @@ const ViewAllQuestions = (props) => {
               height: "38px",
             }}
           >
-            <h5 className="card-title">Questions</h5>
+            <h5 className="card-title mb-0">Questions</h5>
           </div>
           <div className="card-body text-color mt-3">
-            <div className="col-md-12 mb-5">
-              {isDescriptive
-                ? descriptiveQuestions.map((question, index) => (
-                    <div className="descriptive-card p-3 mb-3" key={question.id || index}>
-                      <div className="d-flex justify-content-between align-items-center mb-2">
-                        <strong>Question {index + 1}</strong>
-                        <span className="descriptive-score">{question.totalMarks} Marks</span>
-                      </div>
-                      <p className="mb-0">{question.questionContent}</p>
-                    </div>
-                  ))
-                : exam.questions.map((question, index) => (
-                    <div key={question.id}>
-                      {exam.examType === "Multiple" ? (
-                        <QuestionCard question={question} serialNumber={index + 1} />
-                      ) : (
-                        <QuestionSpellCard question={question} serialNumber={index + 1} />
-                      )}
-                    </div>
-                  ))}
-            </div>
+            {exam?.examType === "Descriptive" ? (
+              <DescriptiveResultReview exam={exam} />
+            ) : null}
+
+            {questions.length === 0 ? (
+              <div className="text-center py-5">
+                <h6 className="mb-2">No questions added yet</h6>
+                <p className="text-muted mb-0">
+                  Your MCQ list will appear here as soon as you add the first
+                  question.
+                </p>
+              </div>
+            ) : (
+              <div className="col-md-12 mb-5">
+                {questions.map((question, index) => (
+                  <div key={question.id || `${question.question}-${index}`}>
+                    {exam?.examType === "Objective" ? (
+                      <QuestionCard question={question} serialNumber={index + 1} />
+                    ) : (
+                      <QuestionSpellCard
+                        question={question}
+                        serialNumber={index + 1}
+                      />
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>

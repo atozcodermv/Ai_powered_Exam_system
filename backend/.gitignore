@@ -25,7 +25,7 @@ HELP.md
 build/
 !**/src/main/**/build/
 !**/src/test/**/build/
-backend/src/main/resources/application.properties
+
 ### VS Code ###
 .vscode/
 

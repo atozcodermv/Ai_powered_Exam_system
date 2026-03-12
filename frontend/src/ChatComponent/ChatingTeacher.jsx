@@ -106,7 +106,7 @@ const ChatingTeacher = () => {
     const loadStudents = async () => {
       try {
         const studentResponse = await axios.get(
-          `${url}/user/fetch/student/grade-wise?gradeId=${teacher.grade.id}&teacherId=${teacher.id}`,
+          `${url}/user/fetch/student/teacher-wise?teacherId=${teacher.id}`,
           {
             headers: {
               Authorization: `Bearer ${teacherJwtToken}`,
@@ -334,6 +334,9 @@ const ChatingTeacher = () => {
                       </span>
                     )}
                   </div>
+                  <div className="text-secondary mb-1" style={{ fontSize: "0.80rem", fontWeight: "600" }}>
+                    Grade: {studentItem.grade?.name || "Unassigned"}
+                  </div>
                   <div className="chat-presence-chip" style={{ marginBottom: "6px" }}>
                     <span
                       className={`chat-dot ${
@@ -361,7 +364,7 @@ const ChatingTeacher = () => {
               </h2>
               <div className="chat-main-subtitle">
                 {selectedStudent
-                  ? selectedStudent.emailId
+                  ? `${selectedStudent.emailId} | Grade: ${selectedStudent.grade?.name || "Unassigned"}`
                   : "Choose a student from the left panel to open a conversation"}
               </div>
             </div>

@@ -1,9 +1,16 @@
-import { useState, useEffect } from "react";
+import { useMemo, useState, useEffect } from "react";
 import "react-toastify/dist/ReactToastify.css";
 import { ToastContainer, toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import { config } from '../ConsantsFile/Constants';
 import {
+  getActiveTeacher,
+  getTeacherAssignedGrades,
+  getTeacherGradeGuardMessage,
+} from "../utils/teacherSession";
+import {
+  allowedDomainsMessage,
+  getRegistrationFieldErrorsFromMessage,
   showErrorToast,
   showValidationToast,
   validateUserRegistration,
@@ -13,8 +20,17 @@ const url = config.url.BASE_URL;
 
 const UserRegister = () => {
   const navigate = useNavigate();
-  const teacher = JSON.parse(sessionStorage.getItem("active-teacher"));
+  const teacher = getActiveTeacher();
   const currentUrl = document.URL;
+  const isStudentRoute = currentUrl.indexOf("student") !== -1;
+  const assignedGrades = useMemo(
+    () => getTeacherAssignedGrades(teacher),
+    [teacher]
+  );
+  const gradeGuardMessage = useMemo(
+    () => (isStudentRoute ? getTeacherGradeGuardMessage(teacher) : ""),
+    [isStudentRoute, teacher]
+  );
 
   const [user, setUser] = useState({
     firstName: "",
@@ -39,11 +55,10 @@ const UserRegister = () => {
 
   useEffect(() => {
     setUser((prevUser) => {
-      if (currentUrl.indexOf("student") !== -1) {
+      if (isStudentRoute) {
         return {
           ...prevUser,
           role: "Student",
-          gradeId: teacher?.grade?.id ?? "",
           teacherId: teacher?.id ?? "",
         };
       }
@@ -57,11 +72,21 @@ const UserRegister = () => {
 
       return prevUser;
     });
-  }, [currentUrl, teacher?.grade?.id, teacher?.id]);
+  }, [currentUrl, isStudentRoute, teacher?.id]);
 
   const handleUserInput = (e) => {
     const { name, value } = e.target;
-    setUser({ ...user, [name]: value });
+    let nextValue = value;
+
+    if (name === "emailId") {
+      nextValue = value.trimStart().toLowerCase();
+    }
+
+    if (name === "phoneNo") {
+      nextValue = value.replace(/\D/g, "").slice(0, 10);
+    }
+
+    setUser({ ...user, [name]: nextValue });
     setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
@@ -69,7 +94,7 @@ const UserRegister = () => {
     e.preventDefault();
 
     const validationErrors = validateUserRegistration(user, {
-      requireGrade: currentUrl.indexOf("student") !== -1,
+      requireGrade: isStudentRoute,
       requireAssignedTeacher: false,
     });
 
@@ -101,6 +126,12 @@ const UserRegister = () => {
                 resendAvailableInSeconds: res.resendAvailableInSeconds || 0,
               });
             } else {
+              const serverErrors = getRegistrationFieldErrorsFromMessage(
+                res.responseMessage
+              );
+              if (Object.keys(serverErrors).length > 0) {
+                setErrors((prev) => ({ ...prev, ...serverErrors }));
+              }
               showErrorToast(res.responseMessage || "It seems server is down.");
             }
           });
@@ -164,6 +195,37 @@ const UserRegister = () => {
                     )}
                   </div>
 
+                  {isStudentRoute && (
+                    <div className="col-md-6 mb-3 text-color">
+                      <label htmlFor="gradeId" className="form-label">
+                        <b>Select Grade</b>
+                      </label>
+                      <select
+                        className={`form-control ${errors.gradeId ? "validation-input" : ""}`}
+                        id="gradeId"
+                        name="gradeId"
+                        onChange={handleUserInput}
+                        value={user.gradeId}
+                        disabled={assignedGrades.length === 0}
+                      >
+                        <option value="">Select Grade</option>
+                        {assignedGrades.map((grade) => (
+                          <option key={grade.id} value={grade.id}>
+                            {grade.name}
+                          </option>
+                        ))}
+                      </select>
+                      {gradeGuardMessage && (
+                        <div className="form-text text-danger">
+                          {gradeGuardMessage}
+                        </div>
+                      )}
+                      {errors.gradeId && (
+                        <div className="validation-feedback">{errors.gradeId}</div>
+                      )}
+                    </div>
+                  )}
+
                   <div className="col-md-6 mb-3 text-color">
                     <b>
                       <label className="form-label">Email Id</label>
@@ -175,7 +237,11 @@ const UserRegister = () => {
                         name="emailId"
                         onChange={handleUserInput}
                         value={user.emailId}
+                        maxLength={254}
                     />
+                    <div className="form-text">
+                      Allowed domains: {allowedDomainsMessage.replace("Email Id must use one of these domains: ", "")}
+                    </div>
                     {errors.emailId && (
                       <div className="validation-feedback">{errors.emailId}</div>
                     )}
@@ -203,12 +269,13 @@ const UserRegister = () => {
                       <b>Contact No</b>
                     </label>
                     <input
-                        type="text"
+                        type="tel"
                         className={`form-control ${errors.phoneNo ? "validation-input" : ""}`}
                         id="phoneNo"
                         name="phoneNo"
                         onChange={handleUserInput}
                         value={user.phoneNo}
+                        maxLength={10}
                     />
                     {errors.phoneNo && (
                       <div className="validation-feedback">{errors.phoneNo}</div>
