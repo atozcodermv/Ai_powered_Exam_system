@@ -19,4 +19,10 @@ public class ExamPlagiarismController {
     public ResponseEntity<PlagiarismResponseDto> checkPlagiarism(@RequestBody PlagiarismCheckRequestDto request) {
         return examPlagiarismResource.checkPlagiarism(request);
     }
+
+    @GetMapping("/student")
+    @CrossOrigin(origins = "http://localhost:3000")
+    public ResponseEntity<PlagiarismResponseDto> fetchPlagiarismByStudent(@RequestParam("studentId") int studentId) {
+        return examPlagiarismResource.fetchPlagiarismByStudent(studentId);
+    }
 }

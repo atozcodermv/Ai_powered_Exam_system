@@ -1,4 +1,5 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 1.) AI Question Generator and give the explain of this topic in detail
 2.) AI Descriptive Answer Evaluation
 <<<<<<< HEAD
@@ -22,6 +23,8 @@ Recharts
 8.) Face detection
 auth0 login
 =======
+=======
+>>>>>>> 8c562aa (added the admin dashbord)
 8.) login attempts functions
 9.) student get the mail of result
 2.) AI Descriptive Answer Evaluation

@@ -32,4 +32,10 @@ public class ExamResultController {
 		return examResultResource.fetchAllStudentResults();
 	}
 
+	@GetMapping("/fetch/performance")
+	// Api to fetch student exam performance percentage
+	public ResponseEntity<java.util.List<Object[]>> fetchExamPerformanceByStudentId(@RequestParam("studentId") int studentId) {
+		return examResultResource.fetchExamPerformanceByStudentId(studentId);
+	}
+
 }

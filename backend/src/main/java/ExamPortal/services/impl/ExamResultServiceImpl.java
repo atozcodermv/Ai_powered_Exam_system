@@ -59,4 +59,9 @@ public class ExamResultServiceImpl implements ExamResultService {
 		return this.examResultRepository.findAll();
 	}
 
+	@Override
+	public List<Object[]> getExamPerformanceByStudentId(int studentId) {
+		return this.examResultRepository.findExamPerformanceByStudentId(studentId);
+	}
+
 }

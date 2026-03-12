@@ -106,6 +106,16 @@ const AdminHeader = () => {
 
       <li class="nav-item">
         <Link
+          to="/admin/Dashboard"
+          class="nav-link active"
+          aria-current="page"
+        >
+          <b className="text-color">Analytics Dashboard</b>
+        </Link>
+      </li>
+
+      <li class="nav-item">
+        <Link
           to=""
           class="nav-link active"
           aria-current="page"

@@ -20,4 +20,7 @@ public interface ExamResultRepository extends JpaRepository<ExamResult, Integer>
 
 	List<ExamResult> findByExam_Grade(Grade grade);
 
+	@org.springframework.data.jpa.repository.Query("SELECT e.exam.name, (e.score * 100.0 / e.totalMarks) FROM ExamResult e WHERE e.student.id = :studentId")
+	List<Object[]> findExamPerformanceByStudentId(@org.springframework.data.repository.query.Param("studentId") int studentId);
+
 }

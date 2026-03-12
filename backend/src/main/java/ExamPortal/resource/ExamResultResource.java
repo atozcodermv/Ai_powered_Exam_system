@@ -193,7 +193,16 @@ public class ExamResultResource {
 		return new ResponseEntity<ExamResultResponse>(response, HttpStatus.OK);
 	}
 
+<<<<<<< HEAD
 	private void populateDescriptiveAnswers(ExamResult result, User student) {
+=======
+	public ResponseEntity<java.util.List<Object[]>> fetchExamPerformanceByStudentId(int studentId) {
+		LOG.info("Request received for fetching exam performance for student: " + studentId);
+		return new ResponseEntity<>(this.examResultService.getExamPerformanceByStudentId(studentId), HttpStatus.OK);
+	}
+
+	private void populateDescriptiveResult(ExamResult result) {
+>>>>>>> 8c562aa (added the admin dashbord)
 		List<DescriptiveQuestion> questions = this.descriptiveQuestionService.getQuestionsByExam(result.getExam());
 		List<DescriptiveAnswer> answers = this.descriptiveAnswerService
 				.getAnswersByExamAndStudent(result.getExam().getId(), student.getId());

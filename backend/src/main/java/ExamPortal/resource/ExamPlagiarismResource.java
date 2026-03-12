@@ -127,4 +127,32 @@ public class ExamPlagiarismResource {
             return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
+
+    @Transactional
+    public ResponseEntity<PlagiarismResponseDto> fetchPlagiarismByStudent(int studentId) {
+        PlagiarismResponseDto response = new PlagiarismResponseDto();
+
+        User student = userService.getUserById(studentId);
+        if (student == null) {
+            response.setResponseMessage("Student not found.");
+            response.setSuccess(false);
+            return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+        }
+
+        List<ExamPlagiarism> reports = examPlagiarismRepository.findByStudent(student);
+        List<PlagiarismResultDto> dtos = new ArrayList<>();
+        for (ExamPlagiarism ep : reports) {
+            dtos.add(new PlagiarismResultDto(
+                    ep.getStudent().getId(),
+                    ep.getStudent().getFirstName() + " " + ep.getStudent().getLastName(),
+                    ep.getSimilarityPercentage(),
+                    ep.getPlagiarismStatus()
+            ));
+        }
+
+        response.setResults(dtos);
+        response.setResponseMessage("Fetched plagiarism reports.");
+        response.setSuccess(true);
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
 }

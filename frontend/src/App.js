@@ -38,6 +38,12 @@ import UserregisterForm from "./UserComponent/UserregisterForm";
 import Chatbot from "./ChatbotComponent/Chatbot";
 import ChatingStudent from "./ChatComponent/ChatingStudent";
 import ChatingTeacher from "./ChatComponent/ChatingTeacher";
+<<<<<<< HEAD
+=======
+import DescriptiveQuestion from "./ExamQuestionComponent/DescriptiveQuestion";
+import EvaluateDescriptiveQuestion from "./ExamResultComponent/EvaluateDescriptiveQuestion";
+import AnalyticsDashboard from "./AdminComponent/AnalyticsDashboard";
+>>>>>>> 8c562aa (added the admin dashbord)
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
@@ -141,6 +147,7 @@ function App() {
               element={<ViewAllStudentExamResults/>}
           />
           <Route path="/exam/all/" element={<ViewAllExams/>}/>
+          <Route path="/admin/Dashboard" element={<AnalyticsDashboard/>}/>
         </Routes>
       </div>
   );

@@ -26,4 +26,6 @@ public interface ExamResultService {
 	
 	List<ExamResult> getAllResults();
 
+	List<Object[]> getExamPerformanceByStudentId(int studentId);
+
 }
