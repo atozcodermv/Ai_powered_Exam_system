@@ -1,5 +1,6 @@
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 1.) AI Question Generator and give the explain of this topic in detail
 2.) AI Descriptive Answer Evaluation
 <<<<<<< HEAD
@@ -27,9 +28,13 @@ auth0 login
 >>>>>>> 8c562aa (added the admin dashbord)
 8.) login attempts functions
 9.) student get the mail of result
+=======
+>>>>>>> b57fae2 (login security and  email serveries for result is added)
 2.) AI Descriptive Answer Evaluation
+3.) forgetpassword function
+4.) user image upload
 8.) Face detection if i weant to do this {
-user photo  upload  and send the image to the Gemini API and ask it to analyze the image
+user photo  upload  and send the image to the Gemini API and ask it to analyze the image  tab  swiching is not allowed in app
 }
 
 >>>>>>> 406768e (fix error)

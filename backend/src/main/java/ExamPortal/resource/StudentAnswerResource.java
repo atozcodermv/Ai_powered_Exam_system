@@ -7,7 +7,6 @@ import ExamPortal.exception.ExamResultSaveFailedException;
 import ExamPortal.services.*;
 import ExamPortal.utility.Constants.*;
 import ExamPortal.utility.DateTimeUtils;
-import io.micrometer.common.util.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -186,39 +185,21 @@ public class StudentAnswerResource {
 				? ExamSubmissionMessage.CONGRATULATIONS_PASS.value()
 				: ExamSubmissionMessage.FAILED.value();
 
-		String mailBody = makeEmailBody(examResult, resultMessage);
-
-		if (StringUtils.isEmpty(mailBody)) {
-			LOG.error("Failed to send Exam Result to " + student.getEmailId());
-		}
-
-		boolean flag = this.sendOrderEmail(student.getEmailId(),
-				exam.getGrade().getName() + "-" + exam.getName() + " Examination Result", mailBody);
-
-		if (flag) {
+		try {
+			this.emailService.sendExamResultEmail(student.getEmailId(), student.getFirstName() + " " + student.getLastName(), addedResult, universityName);
 			LOG.info("Exam Result Mail Sent to " + student.getEmailId());
-		} else {
-			LOG.error("Failed to send Exam Result Mail to " + student.getEmailId());
+		} catch (Exception e) {
+			LOG.error("Failed to send Exam Result Mail to " + student.getEmailId(), e);
 		}
 
 		return resultMessage;
 
 	}
 
-	public boolean sendOrderEmail(String to, String subject, String message) {
-
-		try {
-			this.emailService.sendEmail(to, subject, message);
-			return true;
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-
-		return false;
-	}
 
 	public String makeEmailBody(ExamResult examResult, String resultMessage) {
-
+        // This method is kept for backward compatibility if needed, 
+        // but now the system uses Centralized EmailService.sendExamResultEmail
 		Exam exam = examResult.getExam();
 		User student = examResult.getStudent();
 		Course course = examResult.getExam().getCourse();

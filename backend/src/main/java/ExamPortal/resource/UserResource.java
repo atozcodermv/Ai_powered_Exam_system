@@ -81,6 +81,9 @@ public class UserResource {
 	@Autowired
 	private GradeRepository gradeRepository;
 
+	@Autowired
+	private ExamPortal.services.LoginSecurityService loginSecurityService;
+
 	private static final int OTP_EXPIRY_MINUTES = 5;
 	private static final int OTP_RESEND_COOLDOWN_SECONDS = 30;
 	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
@@ -340,52 +343,66 @@ public class UserResource {
 		String normalizedRole = loginRequest.getRole().trim();
 		List<GrantedAuthority> authorities = Arrays.asList(new SimpleGrantedAuthority(normalizedRole));
 
+		// Step 1: Pre-authentication brute force check
+		// Only check if user exists under this email and role. Active status matters too.
+		user = this.userService.getUserByEmailIdAndRoleAndStatus(loginRequest.getEmailId(), normalizedRole,
+				ActiveStatus.ACTIVE.value());
+
+		LoginSecurity loginSecurity = null;
+		
+		if (user != null) {
+			// User exists, fetch security record
+			loginSecurity = this.loginSecurityService.getLoginSecurityForUser(user);
+			
+			// Is Account Locked?
+			if (this.loginSecurityService.isAccountLocked(loginSecurity)) {
+				response.setResponseMessage(this.loginSecurityService.getLockMessage(loginSecurity));
+				response.setSuccess(false);
+				return new ResponseEntity<UserLoginResponse>(response, HttpStatus.BAD_REQUEST);
+			}
+		}
+
 		try {
 			authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(loginRequest.getEmailId(),
 					loginRequest.getPassword(), authorities));
 		} catch (Exception ex) {
-			response.setResponseMessage("Invalid email or password.");
+			
+			// Authentication failed
+			if (user != null && loginSecurity != null) {
+				// Record failure
+				loginSecurity = this.loginSecurityService.recordFailedAttempt(loginSecurity);
+				
+				if (this.loginSecurityService.isAccountLocked(loginSecurity)) {
+					response.setResponseMessage(this.loginSecurityService.getLockMessage(loginSecurity));
+				} else {
+					response.setResponseMessage(this.loginSecurityService.getRemainingAttemptsMessage(loginSecurity));
+				}
+			} else {
+                response.setResponseMessage("Invalid email or password.");
+			}
 			response.setSuccess(false);
 			return new ResponseEntity<UserLoginResponse>(response, HttpStatus.BAD_REQUEST);
 		}
 
-//		User user = this.userService.getUserByEmailIdAndRoleAndStatus(
-//				loginRequest.getEmailId(), loginRequest.getRole(), ActiveStatus.ACTIVE.value());
-//
-//		if (user == null) {
-//			response.setResponseMessage("User not found.");
-//			response.setSuccess(false);
-//			return new ResponseEntity<UserLoginResponse>(response, HttpStatus.BAD_REQUEST);
-//		}
-//
-//		UsernamePasswordAuthenticationToken authenticationToken =
-//				new UsernamePasswordAuthenticationToken(loginRequest.getEmailId(),
-//						loginRequest.getPassword(), user.getAuthorities());
-//
-//		try {
-//			authenticationManager.authenticate(authenticationToken);
-//		} catch (BadCredentialsException ex) {
-//			LOG.error("Authentication failed: {}", ex.getMessage(), ex);
-//			response.setResponseMessage("Invalid email or password.");
-//			response.setSuccess(false);
-//			return new ResponseEntity<UserLoginResponse>(response, HttpStatus.UNAUTHORIZED);
-//		}
-
 
 		jwtToken = jwtUtils.generateToken(loginRequest.getEmailId());
 
-		user = this.userService.getUserByEmailIdAndRoleAndStatus(loginRequest.getEmailId(), normalizedRole,
-				ActiveStatus.ACTIVE.value());
-
+		// user is authenticated, and user cannot be null here because AuthenticationManager passed, 
+		// but check anyway.
 		if (user == null) {
 			response.setResponseMessage("User not found.");
 			response.setSuccess(false);
 			return new ResponseEntity<UserLoginResponse>(response, HttpStatus.BAD_REQUEST);
 		}
 
+		// Reset Security on Success
+		if (loginSecurity != null) {
+			this.loginSecurityService.resetLoginSecurity(loginSecurity);
+		}
+
 		UserDto userDto = toUserDto(user);
 
-		// user is authenticated
+		// return response
 		if (jwtToken != null) {
 			response.setUser(userDto);
 			response.setResponseMessage("Logged in successful");

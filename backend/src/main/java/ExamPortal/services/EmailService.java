@@ -116,4 +116,51 @@ public class EmailService {
 
         sendEmail(to, "New Grade Assignment - " + safeGradeName, body);
     }
+
+    public void sendExamResultEmail(String to, String studentName, ExamPortal.entities.ExamResult result, String universityName) {
+        String safeName = studentName == null || studentName.isBlank() ? "Student" : studentName.trim();
+        String examName = result.getExam().getName();
+        String gradeName = result.getExam().getGrade().getName();
+        String courseName = result.getExam().getCourse().getName();
+        String scoreStr = result.getScore() + " / " + result.getTotalMarks();
+        String percentageStr = result.getPercentage() + "%";
+        String status = result.getResultStatus();
+        String statusColor = "green".equalsIgnoreCase(status) || "Pass".equalsIgnoreCase(status) ? "#28a745" : "#dc3545";
+
+        // Logic check for result status color
+        if("Pending".equalsIgnoreCase(result.getEvaluationStatus()) || "Pending".equalsIgnoreCase(status)) {
+            statusColor = "#ffc107"; // Yellow for pending
+        }
+
+        String body = "<div style='font-family: \"Segoe UI\", Tahoma, Geneva, Verdana, sans-serif; color: #333; line-height: 1.6; max-width: 600px; margin: auto; border: 1px solid #e0e0e0; border-radius: 10px; overflow: hidden;'>"
+                + "  <div style='background-color: #004a99; color: #ffffff; padding: 20px; text-align: center;'>"
+                + "    <h1 style='margin: 0; font-size: 24px;'>" + universityName + "</h1>"
+                + "    <p style='margin: 5px 0 0 0; font-size: 16px;'>Exam Result Summary</p>"
+                + "  </div>"
+                + "  <div style='padding: 30px;'>"
+                + "    <p style='font-size: 18px;'>Dear <strong>" + safeName + "</strong>,</p>"
+                + "    <p>We are pleased to inform you that your result for the following exam has been processed.</p>"
+                + "    <div style='background-color: #f8f9fa; border-radius: 8px; padding: 20px; margin: 25px 0;'>"
+                + "      <table style='width: 100%; border-collapse: collapse;'>"
+                + "        <tr><td style='padding: 8px 0; border-bottom: 1px solid #dee2e6;'><strong>Exam Name:</strong></td><td style='padding: 8px 0; border-bottom: 1px solid #dee2e6; text-align: right;'>" + examName + "</td></tr>"
+                + "        <tr><td style='padding: 8px 0; border-bottom: 1px solid #dee2e6;'><strong>Course:</strong></td><td style='padding: 8px 0; border-bottom: 1px solid #dee2e6; text-align: right;'>" + courseName + "</td></tr>"
+                + "        <tr><td style='padding: 8px 0; border-bottom: 1px solid #dee2e6;'><strong>Grade:</strong></td><td style='padding: 8px 0; border-bottom: 1px solid #dee2e6; text-align: right;'>" + gradeName + "</td></tr>"
+                + "        <tr><td style='padding: 8px 0; border-bottom: 1px solid #dee2e6;'><strong>Total Score:</strong></td><td style='padding: 8px 0; border-bottom: 1px solid #dee2e6; text-align: right;'>" + scoreStr + "</td></tr>"
+                + "        <tr><td style='padding: 8px 0; border-bottom: 1px solid #dee2e6;'><strong>Percentage:</strong></td><td style='padding: 8px 0; border-bottom: 1px solid #dee2e6; text-align: right;'>" + percentageStr + "</td></tr>"
+                + "        <tr><td style='padding: 15px 0 8px 0;'><strong>Result Status:</strong></td><td style='padding: 15px 0 8px 0; text-align: right;'><span style='background-color: " + statusColor + "; color: white; padding: 5px 12px; border-radius: 20px; font-weight: bold; font-size: 14px;'>" + status + "</span></td></tr>"
+                + "      </table>"
+                + "    </div>"
+                + "    <p style='margin-bottom: 30px;'>You can log in to the portal to view a detailed breakdown of your performance and question-wise evaluation.</p>"
+                + "    <div style='text-align: center;'>"
+                + "      <a href=\"http://localhost:3000/login\" style='background-color: #007bff; color: white; padding: 12px 25px; text-decoration: none; border-radius: 5px; font-weight: bold;'>Login to Portal</a>"
+                + "    </div>"
+                + "  </div>"
+                + "  <div style='background-color: #f1f3f5; padding: 15px; text-align: center; font-size: 12px; color: #6c757d;'>"
+                + "    <p style='margin: 0;'>&copy; 2026 " + universityName + ". All rights reserved.</p>"
+                + "    <p style='margin: 5px 0 0 0;'>This is an automated message, please do not reply.</p>"
+                + "  </div>"
+                + "</div>";
+
+        sendEmail(to, "Exam Result: " + examName + " - " + status, body);
+    }
 }

@@ -49,6 +49,12 @@ public class DescriptiveExamResource {
     @Autowired
     private ExamPortal.services.ExpectedAnswerService expectedAnswerService;
 
+    @Autowired
+    private ExamPortal.services.EmailService emailService;
+
+    @org.springframework.beans.factory.annotation.Value("${com.examportal.universityName}")
+    private String universityName;
+
     public ResponseEntity<DescriptiveQuestionResponse> addQuestions(DescriptiveQuestionRequest request) {
         DescriptiveQuestionResponse response = new DescriptiveQuestionResponse();
 
@@ -347,6 +353,13 @@ public class DescriptiveExamResource {
             examResult.setDateTime(evaluatedAt);
         }
         examResultService.addResult(examResult);
+
+        try {
+            this.emailService.sendExamResultEmail(student.getEmailId(), student.getFirstName() + " " + student.getLastName(), examResult, universityName);
+            log.info("Descriptive Exam Result Mail Sent to " + student.getEmailId());
+        } catch (Exception e) {
+            log.error("Failed to send Descriptive Exam Result Mail to " + student.getEmailId(), e);
+        }
 
         response.setSuccess(true);
         response.setResponseMessage("Descriptive evaluation submitted successfully");
