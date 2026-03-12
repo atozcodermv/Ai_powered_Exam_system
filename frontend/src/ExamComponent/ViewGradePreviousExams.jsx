@@ -43,9 +43,12 @@ const ViewGradePreviousExams = () => {
     return response.data;
   };
 
+<<<<<<< HEAD
   const viewQuestions = (exam) => {
     navigate("/exam/questions", { state: exam });
   };
+=======
+>>>>>>> 25f1ea2 (fixing teacher dashboard bug)
 
   const formatDateFromEpoch = (epochTime) => {
     const date = new Date(Number(epochTime));
@@ -128,6 +131,62 @@ const ViewGradePreviousExams = () => {
               </tbody>
             </table>
           </div>
+<<<<<<< HEAD
+=======
+
+          {isLoading ? (
+            <div className="text-center text-muted py-4">Loading exams...</div>
+          ) : exams.length === 0 ? (
+            <div className="text-center text-muted py-4">
+              No previous exams found for {selectedGrade?.name || "the selected grade"}.
+            </div>
+          ) : (
+            <div className="table-responsive">
+              <table className="table table-hover text-color text-center">
+                <thead className="table-bordered border-color bg-color custom-bg-text">
+                  <tr>
+                    <th scope="col">Exam</th>
+                    <th scope="col">Grade</th>
+                    <th scope="col">Course</th>
+                    <th scope="col">Exam Scheduled</th>
+                    <th scope="col">Added Time</th>
+                    <th scope="col">Added By</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {exams.map((exam) => {
+                    return (
+                      <tr key={exam.id}>
+                        <td>
+                          <b>{exam.name}</b>
+                        </td>
+                        <td>
+                          <b>{exam.grade?.name}</b>
+                        </td>
+                        <td>
+                          <b>{exam.course.name}</b>
+                        </td>
+                        <td>
+                          <b>
+                            {formatDateFromEpoch(exam.startTime) +
+                              "-" +
+                              formatDateFromEpoch(exam.endTime)}
+                          </b>
+                        </td>
+                        <td>
+                          <b>{formatDateFromEpoch(exam.addedDateTime)}</b>
+                        </td>
+                        <td>
+                          <b>{exam.teacher.firstName}</b>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+>>>>>>> 25f1ea2 (fixing teacher dashboard bug)
         </div>
       </div>
     </div>
