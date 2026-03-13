@@ -1,22 +1,45 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-<<<<<<< HEAD
-import { useNavigate, Link } from "react-router-dom";
-=======
 import { useNavigate } from "react-router-dom";
->>>>>>> 1e36dce (added the forget password model and cleanup the expected answer model)
+import {
+  Box,
+  Container,
+  Grid,
+  Typography,
+  TextField,
+  Button,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  InputAdornment,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  DialogActions,
+  IconButton,
+  useTheme,
+  CircularProgress
+} from "@mui/material";
+import login from "../images/login.png";
+// Icons
+import EmailIcon from '@mui/icons-material/Email';
+import LockIcon from '@mui/icons-material/Lock';
+import PersonIcon from '@mui/icons-material/Person';
+import LoginIcon from '@mui/icons-material/Login';
+import CloseIcon from '@mui/icons-material/Close';
 
-import { config } from '../ConsantsFile/Constants';
+import { config } from "../ConsantsFile/Constants";
+import { normalizeTeacherSession } from "../utils/teacherSession";
 import { showErrorToast } from "./registerValidation";
+
 const url = config.url.BASE_URL;
 
 const UserLoginForm = () => {
+  const theme = useTheme();
   let navigate = useNavigate();
-<<<<<<< HEAD
-
-=======
->>>>>>> 1e36dce (added the forget password model and cleanup the expected answer model)
   const [loginRequest, setLoginRequest] = useState({
     emailId: "",
     password: "",
@@ -29,28 +52,16 @@ const UserLoginForm = () => {
   const [forgotEmail, setForgotEmail] = useState("");
   const [forgotOtp, setForgotOtp] = useState("");
   const [isSubmittingForgot, setIsSubmittingForgot] = useState(false);
-  const modalRef = useRef(null);
+  // Is submitting login state (for UI feedback)
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
 
   useEffect(() => {
-    // Close modal when clicking outside
-    const handleClickOutside = (event) => {
-      if (modalRef.current && !modalRef.current.contains(event.target)) {
-        closeForgotModal();
-      }
-    };
-    if (showForgotModal) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [showForgotModal]);
+    window.scrollTo(0, 0);
+  }, []);
 
   const handleUserInput = (e) => {
     setLoginRequest({ ...loginRequest, [e.target.name]: e.target.value });
   };
-
-
 
   const loginAction = (e) => {
     e.preventDefault();
@@ -65,8 +76,9 @@ const UserLoginForm = () => {
       return;
     }
 
+    setIsLoggingIn(true);
     console.log("loginRequest", loginRequest);
-    fetch(url +  "/user/login", {
+    fetch(url + "/user/login", {
       method: "POST",
       headers: {
         Accept: "application/json",
@@ -75,6 +87,7 @@ const UserLoginForm = () => {
       body: JSON.stringify(loginRequest),
     })
       .then((result) => {
+        setIsLoggingIn(false);
         console.log("result", result);
         result.json().then((res) => {
           if (res.success) {
@@ -90,7 +103,7 @@ const UserLoginForm = () => {
               } else if (res.user.role === "Teacher") {
                 sessionStorage.setItem(
                   "active-teacher",
-                  JSON.stringify(res.user)
+                  JSON.stringify(normalizeTeacherSession(res.user))
                 );
                 sessionStorage.setItem("teacher-jwtToken", res.jwtToken);
               } else if (res.user.role === "Student") {
@@ -114,7 +127,7 @@ const UserLoginForm = () => {
               });
               setTimeout(() => {
                 window.location.href = "/home";
-              }, 1000); // Redirect after 3 seconds
+              }, 1000);
             } else {
               toast.error(res.responseMessage, {
                 position: "top-center",
@@ -140,6 +153,7 @@ const UserLoginForm = () => {
         });
       })
       .catch((error) => {
+        setIsLoggingIn(false);
         console.error(error);
         toast.error("It seems server is down", {
           position: "top-center",
@@ -165,7 +179,8 @@ const UserLoginForm = () => {
     setShowForgotModal(false);
   };
 
-  const handleSendOtp = async () => {
+  const handleSendOtp = async (e) => {
+    e.preventDefault();
     if (!forgotEmail.trim()) {
       showErrorToast("Please enter an email address.");
       return;
@@ -185,7 +200,7 @@ const UserLoginForm = () => {
         setForgotStep(2); // Move to OTP step
       } else {
         toast.error(data.responseMessage || "Failed to generate OTP.", {
-           style: { minWidth: "350px" } // Ensure long errors render well
+          style: { minWidth: "350px" }
         });
       }
     } catch (err) {
@@ -195,7 +210,8 @@ const UserLoginForm = () => {
     }
   };
 
-  const handleVerifyOtp = async () => {
+  const handleVerifyOtp = async (e) => {
+    e.preventDefault();
     if (!forgotOtp.trim()) {
       showErrorToast("Please enter the OTP.");
       return;
@@ -226,226 +242,311 @@ const UserLoginForm = () => {
     }
   };
 
-
   return (
-    <div>
-      <div className="mt-2 d-flex aligns-items-center justify-content-center">
-        <div className="form-card border-color" style={{ width: "25rem" }}>
-          <div className="container-fluid">
-            <div
-              className="card-header bg-color custom-bg-text mt-2 d-flex justify-content-center align-items-center"
-              style={{
-                borderRadius: "1em",
-                height: "38px",
+    <Box sx={{ backgroundColor: "#f8f9fc", minHeight: "90vh", display: 'flex', alignItems: 'center', py: 6 }}>
+      <Container maxWidth="lg">
+        <Grid container spacing={0} sx={{ borderRadius: '24px', overflow: 'hidden', boxShadow: theme.shadows[8], bgcolor: 'white' }}>
+
+          {/* Left Side: Illustration & Branding (Hidden on Small Screens) */}
+          <Grid item xs={12} md={6} sx={{ display: { xs: 'none', md: 'block' } }}>
+            <Box
+              sx={{
+                height: '100%',
+                background: 'linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)',
+                color: 'white',
+                p: 6,
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'center',
+                position: 'relative',
+                overflow: 'hidden'
               }}
             >
-              <h4 className="card-title">User Login</h4>
-            </div>
-            <div className="card-body mt-3">
-              <form>
-                <div class="mb-3 text-color">
-                  <label for="role" class="form-label">
-                    <b>User Role</b>
-                  </label>
-                  <select
-                    onChange={handleUserInput}
-                    className="form-control"
+              <Box sx={{ position: 'relative', zIndex: 1 }}>
+                <Typography variant="h3" fontWeight={800} gutterBottom>
+                  Welcome Back!
+                </Typography>
+                <Typography variant="h6" sx={{ fontWeight: 400, opacity: 0.9, mb: 4, lineHeight: 1.6 }}>
+                  Log in to access your dashboard, securely track your examination progress, and leverage AI-powered educational tools tailored just for you.
+                </Typography>
+
+                <Box
+                  sx={{
+                    width: '100%',
+                    height: '200px',
+                    borderRadius: '16px',
+                    bgcolor: 'rgba(255,255,255,0.1)',
+                    backdropFilter: 'blur(10px)',
+                    border: '1px solid rgba(255,255,255,0.2)',
+                    overflow: 'hidden',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}
+                >
+                  <Box
+                    component="img"
+                    src={login}
+                    alt="AI secure login illustration"
+                    sx={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.9 }}
+                  />
+                </Box>
+              </Box>
+
+              {/* Decorative shapes */}
+              <Box sx={{ position: 'absolute', top: '-10%', left: '-10%', width: '300px', height: '300px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%)' }} />
+              <Box sx={{ position: 'absolute', bottom: '-10%', right: '-10%', width: '300px', height: '300px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%)' }} />
+            </Box>
+          </Grid>
+
+          {/* Right Side: Login Form */}
+          <Grid item xs={12} md={6} sx={{ ml: { xs: 0, md: 13 } }}>
+            <Box sx={{ p: { xs: 4, sm: 6, md: 8 }, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+              <Typography variant="h4" fontWeight={700} color="#102a43" gutterBottom align="center">
+                User Login
+              </Typography>
+              <Typography variant="body1" color="text.secondary" align="center" sx={{ mb: 5 }}>
+                Enter your credentials to manage your account.
+              </Typography>
+
+              <form onSubmit={loginAction}>
+                {/* Role Selection */}
+                <FormControl fullWidth sx={{ mb: 3 }}>
+                  <InputLabel id="role-select-label">User Role</InputLabel>
+                  <Select
+                    labelId="role-select-label"
+                    id="role-select"
                     name="role"
                     value={loginRequest.role}
+                    label="User Role"
+                    onChange={handleUserInput}
+                    required
+                    startAdornment={
+                      <InputAdornment position="start">
+                        <PersonIcon color="action" />
+                      </InputAdornment>
+                    }
                   >
-                    <option value="">Select Role</option>
-                    <option value="Admin"> Admin </option>
-                    <option value="Teacher"> Teacher </option>
-                    <option value="Student"> Student </option>
-                  </select>
-                </div>
+                    <MenuItem value="">
+                      <em>Select Role</em>
+                    </MenuItem>
+                    <MenuItem value="Admin">Admin</MenuItem>
+                    <MenuItem value="Teacher">Teacher</MenuItem>
+                    <MenuItem value="Student">Student</MenuItem>
+                  </Select>
+                </FormControl>
 
-                <div className="mb-3 text-color">
-                  <label htmlFor="emailId" class="form-label">
-                    <b>User Name</b>
-                  </label>
-                  <input
-                    type="email"
-                    className="form-control"
-                    id="emailId"
-                    name="emailId"
-                    onChange={handleUserInput}
-                    value={loginRequest.emailId}
-                  />
-                </div>
-                <div className="mb-3 text-color">
-                  <label for="password" className="form-label">
-                    <b>Password</b>
-                  </label>
-                  <input
-                    type="password"
-                    className="form-control"
-                    id="password"
-                    name="password"
-                    onChange={handleUserInput}
-                    value={loginRequest.password}
-                    autoComplete="on"
-                  />
-                </div>
-                <div className="d-flex flex-column align-items-center justify-content-center mb-2">
-                  <button
-                    type="submit"
-                    className="btn bg-color custom-bg-text mb-3"
-                    style={{ width: "100%" }}
-                    onClick={loginAction}
-                  >
-                    Login
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-link text-decoration-none"
-                    style={{ color: "#004a99", fontWeight: "bold" }}
+                {/* Email Field */}
+                <TextField
+                  fullWidth
+                  label="Email Address / User Name"
+                  name="emailId"
+                  type="email"
+                  value={loginRequest.emailId}
+                  onChange={handleUserInput}
+                  variant="outlined"
+                  required
+                  sx={{ mb: 3 }}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <EmailIcon color="action" />
+                      </InputAdornment>
+                    ),
+                  }}
+                />
+
+                {/* Password Field */}
+                <TextField
+                  fullWidth
+                  label="Password"
+                  name="password"
+                  type="password"
+                  value={loginRequest.password}
+                  onChange={handleUserInput}
+                  variant="outlined"
+                  required
+                  autoComplete="current-password"
+                  sx={{ mb: 4 }}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <LockIcon color="action" />
+                      </InputAdornment>
+                    ),
+                  }}
+                />
+
+                {/* Submit Button */}
+                <Button
+                  type="submit"
+                  variant="contained"
+                  size="large"
+                  fullWidth
+                  disabled={isLoggingIn}
+                  endIcon={isLoggingIn ? <CircularProgress size={20} color="inherit" /> : <LoginIcon />}
+                  sx={{
+                    background: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+                    color: 'white',
+                    py: 1.5,
+                    fontSize: '1.1rem',
+                    fontWeight: 700,
+                    borderRadius: '30px',
+                    textTransform: 'none',
+                    boxShadow: '0 8px 16px rgba(79,172,254,0.3)',
+                    mb: 3,
+                    transition: 'transform 0.2s',
+                    '&:hover': { transform: 'translateY(-2px)' }
+                  }}
+                >
+                  {isLoggingIn ? "Logging in..." : "Login"}
+                </Button>
+
+                {/* Forgot Password Link */}
+                <Box sx={{ textAlign: 'center' }}>
+                  <Button
+                    variant="text"
                     onClick={openForgotModal}
+                    sx={{
+                      color: '#2a5298',
+                      fontWeight: 600,
+                      textTransform: 'none',
+                      '&:hover': { backgroundColor: 'transparent', textDecoration: 'underline' }
+                    }}
                   >
                     Forgot Password?
-                  </button>
-                  <ToastContainer />
-                </div>
+                  </Button>
+                </Box>
               </form>
-            </div>
-          </div>
-        </div>
-      </div>
+            </Box>
+          </Grid>
+        </Grid>
+      </Container>
 
-      {/* Forgot Password Modal */}
-      {showForgotModal && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            width: "100%",
-            height: "100%",
-            backgroundColor: "rgba(0, 0, 0, 0.6)",
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            zIndex: 1050, // Higher than bootstrap navbar
-            backdropFilter: "blur(4px)",
-          }}
-        >
-          <div
-            ref={modalRef}
-            style={{
-              backgroundColor: "white",
-              padding: "2rem",
-              borderRadius: "12px",
-              width: "90%",
-              maxWidth: "400px",
-              boxShadow: "0 10px 25px rgba(0,0,0,0.2)",
-              animation: "fadeIn 0.3s ease",
-            }}
-          >
-            <div className="d-flex justify-content-between align-items-center mb-4">
-              <h4 style={{ margin: 0, color: "#333", fontWeight: "600" }}>
-                {forgotStep === 1 ? "Reset Password" : "Enter Verification OTP"}
-              </h4>
-              <button
-                onClick={closeForgotModal}
-                style={{
-                  background: "none",
-                  border: "none",
-                  fontSize: "1.5rem",
-                  cursor: "pointer",
-                  color: "#666",
-                }}
-              >
-                &times;
-              </button>
-            </div>
 
-            {forgotStep === 1 ? (
-              <div>
-                <p style={{ color: "#666", fontSize: "0.95rem", marginBottom: "1.5rem" }}>
-                  Enter your registered email address and we'll send you an OTP to reset your password.
-                </p>
-                <div className="mb-4">
-                  <label className="form-label" style={{ fontWeight: "500" }}>Email Address</label>
-                  <input
-                    type="email"
-                    className="form-control"
-                    placeholder="Enter your email"
-                    value={forgotEmail}
-                    onChange={(e) => setForgotEmail(e.target.value)}
-                    autoFocus
-                    style={{ padding: "0.6rem 1rem", borderRadius: "8px" }}
-                  />
-                </div>
-                <button
-                  className="btn w-100"
-                  style={{
-                    backgroundColor: "#004a99",
-                    color: "white",
-                    padding: "0.6rem",
-                    borderRadius: "8px",
-                    fontWeight: "600",
-                  }}
-                  onClick={handleSendOtp}
-                  disabled={isSubmittingForgot}
-                >
-                  {isSubmittingForgot ? "Sending..." : "Send Reset Password OTP"}
-                </button>
-              </div>
-            ) : (
-              <div>
-                 <p style={{ color: "#666", fontSize: "0.95rem", marginBottom: "1.5rem" }}>
-                  We've sent a 6-digit OTP to <strong>{forgotEmail}</strong>. Please enter it below.
-                </p>
-                <div className="mb-4">
-                  <label className="form-label" style={{ fontWeight: "500" }}>6-Digit OTP</label>
-                  <input
-                    type="text"
-                    className="form-control"
-                    placeholder="Enter OTP"
-                    value={forgotOtp}
-                    onChange={(e) => setForgotOtp(e.target.value)}
-                    autoFocus
-                    maxLength={6}
-                    style={{ padding: "0.6rem 1rem", borderRadius: "8px", letterSpacing: "2px" }}
-                  />
-                </div>
-                <button
-                  className="btn w-100"
-                  style={{
-                    backgroundColor: "#004a99",
-                    color: "white",
-                    padding: "0.6rem",
-                    borderRadius: "8px",
-                    fontWeight: "600",
-                  }}
-                  onClick={handleVerifyOtp}
-                  disabled={isSubmittingForgot}
-                >
-                  {isSubmittingForgot ? "Verifying..." : "Verify OTP"}
-                </button>
-                <div className="text-center mt-3">
-                   <button 
-                     onClick={() => setForgotStep(1)} 
-                     className="btn btn-link py-0" 
-                     style={{ fontSize: "0.85rem", color: "#666", textDecoration: "none" }}
-                   >
-                     <i className="fa fa-arrow-left me-1"></i> Back to Email
-                   </button>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-      <style>
-        {`
-          @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: translateY(0); }
+      {/* Forgot Password Modal (MUI Dialog) */}
+      <Dialog
+        open={showForgotModal}
+        onClose={closeForgotModal}
+        PaperProps={{
+          sx: {
+            borderRadius: '16px',
+            p: 1,
+            maxWidth: '450px',
+            width: '100%',
+            boxShadow: theme.shadows[10]
           }
-        `}
-      </style>
-    </div>
+        }}
+      >
+        <DialogTitle sx={{ m: 0, p: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Typography variant="h6" fontWeight={700} color="#102a43">
+            {forgotStep === 1 ? "Reset Password" : "Enter Verification OTP"}
+          </Typography>
+          <IconButton
+            aria-label="close"
+            onClick={closeForgotModal}
+            sx={{ color: theme.palette.grey[500] }}
+          >
+            <CloseIcon />
+          </IconButton>
+        </DialogTitle>
+
+        <DialogContent sx={{ p: 3, pt: 1 }}>
+          <DialogContentText sx={{ mb: 3 }}>
+            {forgotStep === 1
+              ? "Enter your registered email address and we'll send you an OTP to reset your password."
+              : <span>We've sent a 6-digit OTP to <strong>{forgotEmail}</strong>. Please enter it below.</span>
+            }
+          </DialogContentText>
+
+          {forgotStep === 1 ? (
+            <form onSubmit={handleSendOtp}>
+              <TextField
+                autoFocus
+                margin="dense"
+                id="forgotEmail"
+                label="Email Address"
+                type="email"
+                fullWidth
+                variant="outlined"
+                value={forgotEmail}
+                onChange={(e) => setForgotEmail(e.target.value)}
+                required
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <EmailIcon color="action" />
+                    </InputAdornment>
+                  ),
+                }}
+              />
+              <DialogActions sx={{ p: 0, mt: 4 }}>
+                <Button
+                  type="submit"
+                  fullWidth
+                  variant="contained"
+                  disabled={isSubmittingForgot}
+                  sx={{
+                    bgcolor: '#2a5298',
+                    color: 'white',
+                    py: 1.5,
+                    borderRadius: '8px',
+                    fontWeight: 600,
+                    '&:hover': { bgcolor: '#1e3c72' }
+                  }}
+                >
+                  {isSubmittingForgot ? <CircularProgress size={24} color="inherit" /> : "Send Reset Password OTP"}
+                </Button>
+              </DialogActions>
+            </form>
+          ) : (
+            <form onSubmit={handleVerifyOtp}>
+              <TextField
+                autoFocus
+                margin="dense"
+                id="forgotOtp"
+                label="6-Digit OTP"
+                type="text"
+                fullWidth
+                variant="outlined"
+                value={forgotOtp}
+                onChange={(e) => setForgotOtp(e.target.value)}
+                required
+                inputProps={{ maxLength: 6, style: { letterSpacing: '4px', textAlign: 'center', fontSize: '1.2rem' } }}
+              />
+              <DialogActions sx={{ p: 0, mt: 4, flexDirection: 'column', gap: 2 }}>
+                <Button
+                  type="submit"
+                  fullWidth
+                  variant="contained"
+                  disabled={isSubmittingForgot}
+                  sx={{
+                    bgcolor: '#2a5298',
+                    color: 'white',
+                    py: 1.5,
+                    borderRadius: '8px',
+                    fontWeight: 600,
+                    margin: '0 !important',
+                    '&:hover': { bgcolor: '#1e3c72' }
+                  }}
+                >
+                  {isSubmittingForgot ? <CircularProgress size={24} color="inherit" /> : "Verify OTP"}
+                </Button>
+
+                <Button
+                  variant="text"
+                  onClick={() => setForgotStep(1)}
+                  sx={{ color: '#666', textTransform: 'none' }}
+                >
+                  &larr; Back to Email
+                </Button>
+              </DialogActions>
+            </form>
+          )}
+        </DialogContent>
+      </Dialog>
+      <ToastContainer />
+    </Box>
   );
 };
 
