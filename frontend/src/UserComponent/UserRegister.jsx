@@ -1,4 +1,9 @@
+<<<<<<< HEAD
 import { useState, useEffect } from "react";
+=======
+import { useMemo, useState, useEffect } from "react";
+import axios from "axios";
+>>>>>>> 722e9e9 (profile pic upload feature added)
 import "react-toastify/dist/ReactToastify.css";
 import { ToastContainer, toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
@@ -28,8 +33,58 @@ const UserRegister = () => {
     role: "",
     gradeId: "",
     teacherId: "",
+    publicId: "",
   });
   const [errors, setErrors] = useState({});
+  const [isUploading, setIsUploading] = useState(false);
+
+  const handleProfileImageUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    // Validation: File Type
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+    if (!allowedTypes.includes(file.type)) {
+      toast.error("Invalid file type. Please upload JPEG, PNG, or WEBP.", {
+        position: "top-center",
+        autoClose: 2000,
+      });
+      e.target.value = ""; // Reset input
+      return;
+    }
+
+    // Validation: File Size (2MB = 2 * 1024 * 1024 bytes)
+    const maxSize = 2 * 1024 * 1024;
+    if (file.size > maxSize) {
+      toast.error("File size exceeds 2MB limit.", {
+        position: "top-center",
+        autoClose: 2000,
+      });
+      e.target.value = ""; // Reset input
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    setIsUploading(true);
+    try {
+      const response = await axios.post(url + "/user/upload-profile-picture", formData, {
+        headers: { "Content-Type": "multipart/form-data" }
+      });
+      if (response.data.success) {
+        toast.success("Profile picture uploaded!");
+        setUser(prev => ({ ...prev, publicId: response.data.publicId }));
+      } else {
+        toast.error("Upload failed: " + response.data.responseMessage);
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error("Failed to upload image to server.");
+    } finally {
+      setIsUploading(false);
+    }
+  };
   const [otpSession, setOtpSession] = useState({
     isOpen: false,
     registrationToken: "",
@@ -130,6 +185,36 @@ const UserRegister = () => {
               </div>
               <div className="card-body mt-3">
                 <form className="row g-3" onSubmit={saveUser} noValidate>
+                  <div className="col-12 d-flex justify-content-center mb-4">
+                    <div className="text-center">
+                      <div
+                        style={{
+                          width: "120px",
+                          height: "120px",
+                          borderRadius: "50%",
+                          backgroundColor: "#f5f5f5",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          margin: "0 auto",
+                          overflow: "hidden",
+                          border: "3px solid #3f51b5",
+                          boxShadow: "0 4px 8px rgba(0,0,0,0.1)"
+                        }}
+                      >
+                        {user.publicId ? (
+                           <img src={`https://res.cloudinary.com/dh4hw20gp/image/upload/${user.publicId}`} alt="Profile" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                        ) : (
+                           <span style={{ color: "#aaa", fontSize: "14px", fontWeight: "bold" }}>Avatar</span>
+                        )}
+                      </div>
+                      <label className="btn btn-sm text-color mt-3 px-4 py-2" style={{ backgroundColor: "#e0eaff", fontWeight: "600", borderRadius: "20px", cursor: isUploading ? "not-allowed" : "pointer" }}>
+                        {isUploading ? "Uploading..." : "Upload Picture"}
+                        <input type="file" accept="image/*" style={{ display: "none" }} onChange={handleProfileImageUpload} disabled={isUploading} />
+                      </label>
+                    </div>
+                  </div>
+
                   <div className="col-md-6 mb-3 text-color">
                     <label htmlFor="title" className="form-label">
                       <b>First Name</b>

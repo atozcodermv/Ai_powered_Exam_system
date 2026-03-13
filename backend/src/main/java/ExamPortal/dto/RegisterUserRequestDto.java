@@ -65,6 +65,8 @@ public class RegisterUserRequestDto {
 
 	private int teacherId;
 
+	private String publicId;
+
 	public static User toUserEntity(RegisterUserRequestDto registerUserRequestDto) {
 		User user = new User();
 		BeanUtils.copyProperties(registerUserRequestDto, user);

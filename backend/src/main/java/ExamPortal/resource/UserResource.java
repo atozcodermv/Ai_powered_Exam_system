@@ -88,6 +88,9 @@ public class UserResource {
 	@Autowired
 	private ForgotPasswordSessionRepository forgotPasswordSessionRepository;
 
+	@Autowired
+	private ExamPortal.services.CloudinaryService cloudinaryService;
+
 	private static final int OTP_EXPIRY_MINUTES = 5;
 	private static final int OTP_RESEND_COOLDOWN_SECONDS = 30;
 	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
@@ -194,6 +197,7 @@ public class UserResource {
 				pendingRegistration.getCreatedAt() != null ? pendingRegistration.getCreatedAt() : now
 		);
 		pendingRegistration.setUpdatedAt(now);
+		pendingRegistration.setPublicId(normalizedRequest.getPublicId());
 
 		this.pendingRegistrationRepository.save(pendingRegistration);
 		sendRegistrationOtpEmail(pendingRegistration, otp);
@@ -1057,6 +1061,7 @@ public class UserResource {
 		request.setPincode(pendingRegistration.getPincode());
 		request.setGradeId(pendingRegistration.getGradeId());
 		request.setTeacherId(pendingRegistration.getTeacherId());
+		request.setPublicId(pendingRegistration.getPublicId());
 		return request;
 	}
 
@@ -1145,4 +1150,69 @@ public class UserResource {
 		return new ArrayList<>(teachersById.values());
 	}
 
+<<<<<<< HEAD
+=======
+	public ResponseEntity<UploadImageResponseDto> uploadProfileImage(org.springframework.web.multipart.MultipartFile file) {
+		UploadImageResponseDto response = new UploadImageResponseDto();
+		
+		if (file == null || file.isEmpty()) {
+			response.setSuccess(false);
+			response.setResponseMessage("No file uploaded.");
+			return new ResponseEntity<UploadImageResponseDto>(response, HttpStatus.BAD_REQUEST);
+		}
+
+		// Server-side Validation: File Size (2MB)
+		if (file.getSize() > 2 * 1024 * 1024) {
+			response.setSuccess(false);
+			response.setResponseMessage("File size exceeds 2MB limit.");
+			return new ResponseEntity<UploadImageResponseDto>(response, HttpStatus.BAD_REQUEST);
+		}
+
+		// Server-side Validation: File Type
+		String contentType = file.getContentType();
+		if (contentType == null || !(contentType.equals("image/jpeg") || contentType.equals("image/png") || contentType.equals("image/webp"))) {
+			response.setSuccess(false);
+			response.setResponseMessage("Invalid file type. Only JPEG, PNG, and WEBP are allowed.");
+			return new ResponseEntity<UploadImageResponseDto>(response, HttpStatus.BAD_REQUEST);
+		}
+
+		try {
+			String publicId = cloudinaryService.uploadImage(file);
+			response.setSuccess(true);
+			response.setPublicId(publicId);
+			response.setResponseMessage("Image uploaded successfully");
+			return new ResponseEntity<UploadImageResponseDto>(response, HttpStatus.OK);
+		} catch (Exception e) {
+			LOG.error("Failed to upload image", e);
+			response.setSuccess(false);
+			response.setResponseMessage("Failed to upload image: " + e.getMessage());
+			return new ResponseEntity<UploadImageResponseDto>(response, HttpStatus.INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	public ResponseEntity<CommonApiResponse> updateProfilePicture(UpdateProfilePictureRequestDto request) {
+		CommonApiResponse response = new CommonApiResponse();
+
+		if (request == null || request.getUserId() == 0 || request.getPublicId() == null || request.getPublicId().trim().isEmpty()) {
+			response.setSuccess(false);
+			response.setResponseMessage("Missing user id or profile picture ID.");
+			return new ResponseEntity<CommonApiResponse>(response, HttpStatus.BAD_REQUEST);
+		}
+		
+		User user = userService.getUserById(request.getUserId());
+		if (user == null) {
+			response.setSuccess(false);
+			response.setResponseMessage("User not found.");
+			return new ResponseEntity<CommonApiResponse>(response, HttpStatus.BAD_REQUEST);
+		}
+		
+		user.setPublicId(request.getPublicId());
+		userService.updateUser(user);
+		
+		response.setSuccess(true);
+		response.setResponseMessage("Profile picture updated successfully.");
+		return new ResponseEntity<CommonApiResponse>(response, HttpStatus.OK);
+	}
+
+>>>>>>> 722e9e9 (profile pic upload feature added)
 }

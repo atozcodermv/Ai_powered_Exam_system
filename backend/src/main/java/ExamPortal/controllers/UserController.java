@@ -115,4 +115,14 @@ public class UserController {
 		return userResource.permanentlyDeleteUserById(userId);
 	}
 
+	@PostMapping("/upload-profile-picture")
+	public ResponseEntity<UploadImageResponseDto> uploadProfileImage(@RequestParam("file") org.springframework.web.multipart.MultipartFile file) {
+		return userResource.uploadProfileImage(file);
+	}
+
+	@PutMapping("/update-profile-picture")
+	public ResponseEntity<CommonApiResponse> updateProfilePicture(@RequestBody UpdateProfilePictureRequestDto request) {
+		return userResource.updateProfilePicture(request);
+	}
+
 }

@@ -52,4 +52,6 @@ public class PendingRegistration {
 	private LocalDateTime createdAt;
 
 	private LocalDateTime updatedAt;
+
+	private String publicId;
 }

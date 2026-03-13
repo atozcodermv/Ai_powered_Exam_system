@@ -44,6 +44,8 @@ public class User implements UserDetails {
 
 	private String status;
 
+	private String publicId;
+
 	@Override
 	public Collection<? extends GrantedAuthority> getAuthorities() {
 		return null;

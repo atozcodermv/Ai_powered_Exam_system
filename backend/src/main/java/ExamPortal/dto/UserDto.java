@@ -31,7 +31,13 @@ public class UserDto {
 
 	private String status;
 
+<<<<<<< HEAD
 	public static UserDto toUserDtoEntity(User user, Grade grade) {
+=======
+	private String publicId;
+
+	public static UserDto toUserDtoEntity(User user, Grade grade, List<Grade> grades) {
+>>>>>>> 722e9e9 (profile pic upload feature added)
 		UserDto userDto = new UserDto();
 		if (user == null) {
 			return userDto;
