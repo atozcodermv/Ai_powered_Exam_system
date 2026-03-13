@@ -27,7 +27,7 @@ const HomePage = () => {
       <div className="container mt-5">
         <div className="row">
           <div className="col-md-8 text-color">
-            <h1>Welcome to Exam Portal </h1>
+            <h1>Welcome to Smart Exam Portal </h1>
             <p>
               <br></br>
            

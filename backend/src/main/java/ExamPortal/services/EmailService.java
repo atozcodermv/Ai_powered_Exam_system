@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 public class EmailService {
 
     private final JavaMailSender javaMailSender;
-    private static final String PLATFORM_NAME = "Exam Portal";
+    private static final String PLATFORM_NAME = "Smart Exam Portal";
 
     public EmailService(JavaMailSender javaMailSender) {
         this.javaMailSender = javaMailSender;
@@ -37,8 +37,8 @@ public class EmailService {
     public void sendRegistrationSuccessEmail(String to, String fullName, String registeredEmail, String password, String role) {
         String safeName = fullName == null || fullName.isBlank() ? "User" : fullName.trim();
         String welcomeMessage = UserRole.ROLE_TEACHER.value().equalsIgnoreCase(role)
-                ? "Welcome to our Exam Portal! We are pleased to have you as part of our academic community. Your registration has been successfully completed, and your account is now active. Through this platform, you will be able to create and manage exams, monitor student performance, and contribute to a structured and efficient assessment process. Your role is essential in guiding students and maintaining the quality of the examination system. If you need any assistance while using the portal, our support team will be happy to help. We look forward to your valuable contribution and wish you a great experience using the platform."
-                : "Welcome to our Exam Portal! We are delighted to have you join our learning community. Your registration has been successfully completed, and your account is now ready to use. Through this platform, you will be able to participate in exams, track your progress, and enhance your knowledge in an organized and secure environment. We encourage you to explore the portal and make the most of the learning opportunities available. If you need any assistance, our support team is always here to help. We wish you the very best in your academic journey and upcoming examinations.";
+                ? "Welcome to our Smart Exam Portal! We are pleased to have you as part of our academic community. Your registration has been successfully completed, and your account is now active. Through this platform, you will be able to create and manage exams, monitor student performance, and contribute to a structured and efficient assessment process. Your role is essential in guiding students and maintaining the quality of the examination system. If you need any assistance while using the portal, our support team will be happy to help. We look forward to your valuable contribution and wish you a great experience using the platform."
+                : "Welcome to our Smart Exam Portal! We are delighted to have you join our learning community. Your registration has been successfully completed, and your account is now ready to use. Through this platform, you will be able to participate in exams, track your progress, and enhance your knowledge in an organized and secure environment. We encourage you to explore the portal and make the most of the learning opportunities available. If you need any assistance, our support team is always here to help. We wish you the very best in your academic journey and upcoming examinations.";
         String body = "<div style='font-family:Arial,sans-serif;color:#222;line-height:1.6;'>"
                 + "<h2 style='margin-bottom:12px;'>Registration Completed Successfully</h2>"
                 + "<p>Dear " + safeName + ",</p>"

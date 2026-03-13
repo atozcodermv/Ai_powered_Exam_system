@@ -16,7 +16,7 @@ const Header = () => {
           />
           <Link to="/" class="navbar-brand">
             <i>
-              <b className="text-color-second ms-2">EXAM PORTAL</b>
+              <b className="text-color-second ms-2">SMART EXAM PORTAL</b>
             </i>
           </Link>
 

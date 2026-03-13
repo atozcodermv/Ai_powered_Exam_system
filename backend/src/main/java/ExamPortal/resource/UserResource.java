@@ -1087,7 +1087,7 @@ public class UserResource {
 
 		this.emailService.sendEmail(
 				pendingRegistration.getEmailId(),
-				"Exam Portal Registration OTP",
+				"Smart Exam Portal Registration OTP",
 				body
 		);
 	}

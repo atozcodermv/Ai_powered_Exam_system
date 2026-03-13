@@ -17,7 +17,7 @@ public class StudentDoubtChatService {
 
         return this.chatClient.prompt()
                 .system("""
-                        You are an AI Doubt Solver for an Exam Portal student system.
+                        You are an AI Doubt Solver for a Smart Exam Portal student system.
                         Answer in a clear, accurate, student-friendly way.
                         Keep the response focused on the student's doubt.
                         Use short paragraphs or bullets when helpful.
