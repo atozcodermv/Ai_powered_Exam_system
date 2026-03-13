@@ -1,9 +1,18 @@
+import { useState, useEffect } from "react";
 import AdminHeader from "./AdminHeader";
 import HeaderStudent from "./HeaderStudent";
 import HeaderTeacher from "./HeaderTeacher";
 import NormalHeader from "./NormalHeader";
 
 const RoleNav = () => {
+  const [authTrigger, setAuthTrigger] = useState(0);
+
+  useEffect(() => {
+    const handleAuthChange = () => setAuthTrigger((prev) => prev + 1);
+    window.addEventListener("auth-change", handleAuthChange);
+    return () => window.removeEventListener("auth-change", handleAuthChange);
+  }, []);
+
   const teacher = JSON.parse(sessionStorage.getItem("active-teacher"));
   const admin = JSON.parse(sessionStorage.getItem("active-admin"));
   const student = JSON.parse(sessionStorage.getItem("active-student"));

@@ -5,23 +5,23 @@ import logo from "../images/e_logo.png";
 const Header = () => {
   return (
     <div>
-      <nav class="navbar  navbar-expand-lg custom-bg text-color">
-        <div class="container-fluid text-color">
-          <img
-            src={logo}
-            height="80"
-            width="auto"
-            class="d-inline-block align-top"
-            alt=""
-          />
-          <Link to="/" class="navbar-brand">
+      <nav className="navbar navbar-expand-lg bg-white shadow-sm py-2">
+        <div className="container-fluid px-4">
+          <Link to="/" className="navbar-brand d-flex align-items-center">
+            <img
+              src={logo}
+              height="45"
+              width="auto"
+              className="d-inline-block align-top me-2"
+              alt="Logo"
+            />
             <i>
-              <b className="text-color-second ms-2">SMART EXAM PORTAL</b>
+              <b className="text-color-second fs-4" style={{ letterSpacing: '0.5px' }}>SMART EXAM PORTAL</b>
             </i>
           </Link>
 
           <button
-            class="navbar-toggler"
+            className="navbar-toggler border-0"
             type="button"
             data-bs-toggle="collapse"
             data-bs-target="#navbarSupportedContent"
@@ -29,23 +29,23 @@ const Header = () => {
             aria-expanded="false"
             aria-label="Toggle navigation"
           >
-            <span class="navbar-toggler-icon"></span>
+            <span className="navbar-toggler-icon"></span>
           </button>
-          <div class="collapse navbar-collapse" id="navbarSupportedContent">
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-              <li class="nav-item">
-                <Link to="/aboutus" class="nav-link active" aria-current="page">
-                  <b className="text-color">About Us</b>
+          <div className="collapse navbar-collapse" id="navbarSupportedContent">
+            <ul className="navbar-nav me-auto mb-2 mb-lg-0 gap-3">
+              <li className="nav-item">
+                <Link to="/aboutus" className="nav-link fw-semibold text-dark hover-effect" aria-current="page">
+                  About Us
                 </Link>
               </li>
 
-              <li class="nav-item">
+              <li className="nav-item">
                 <Link
                   to="/contactus"
-                  class="nav-link active"
+                  className="nav-link fw-semibold text-dark hover-effect"
                   aria-current="page"
                 >
-                  <b className="text-color">Contact Us</b>
+                  Contact Us
                 </Link>
               </li>
             </ul>
@@ -54,6 +54,11 @@ const Header = () => {
           </div>
         </div>
       </nav>
+      {/* Adding a small global style bump for nav-links to feel modern */}
+      <style>{`
+        .hover-effect { transition: color 0.2s ease-in-out, transform 0.2s ease; }
+        .hover-effect:hover { color: #004a99 !important; transform: translateY(-1px); }
+      `}</style>
     </div>
   );
 };

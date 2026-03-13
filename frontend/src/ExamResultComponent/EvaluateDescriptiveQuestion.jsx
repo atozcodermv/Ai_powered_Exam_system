@@ -412,8 +412,15 @@ const EvaluateDescriptiveQuestion = () => {
                         ))}
 
                         <div className="d-flex justify-content-end">
-                          <button className="btn bg-color custom-bg-text px-4" onClick={submitEvaluation} disabled={saving}>
-                            {saving ? "Submitting..." : "Submit Evaluation"}
+                          <button className="btn bg-color custom-bg-text px-4 d-flex align-items-center gap-2" onClick={submitEvaluation} disabled={saving}>
+                            {saving ? (
+                              <>
+                                <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                                Submitting Evaluation...
+                              </>
+                            ) : (
+                              "Submit Evaluation"
+                            )}
                           </button>
                         </div>
                       </div>

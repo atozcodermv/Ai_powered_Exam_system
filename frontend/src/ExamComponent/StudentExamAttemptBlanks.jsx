@@ -50,6 +50,7 @@ const StudentExamAttemptBlanks = () => {
   const student_jwtToken = sessionStorage.getItem("student-jwtToken");
 
   const [answers, setAnswers] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   
 
@@ -72,6 +73,7 @@ const StudentExamAttemptBlanks = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    setIsSubmitting(true);
 
     // Create an array of question objects with student answers
     const studentResponses = questions.map(
@@ -164,7 +166,8 @@ const StudentExamAttemptBlanks = () => {
         setTimeout(() => {
           window.location.reload(true);
         }, 1000); // Redirect after 3 seconds
-      });
+      })
+      .finally(() => setIsSubmitting(false));
   };
 
   useEffect(() => {
@@ -277,9 +280,17 @@ const StudentExamAttemptBlanks = () => {
                   <div className="container mt-4 d-flex justify-content-center">
                     <button
                       type="submit"
-                      className="btn bg-color custom-bg-text"
+                      className="btn bg-color custom-bg-text d-flex align-items-center gap-2"
+                      disabled={isSubmitting}
                     >
-                      Submit Exam
+                      {isSubmitting ? (
+                        <>
+                          <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                          Submitting...
+                        </>
+                      ) : (
+                        "Submit Exam"
+                      )}
                     </button>
                   </div>
                 </form>

@@ -267,8 +267,15 @@ const StudentDescriptiveExamAttempt = () => {
           </div>
 
           <div className="d-flex justify-content-end mt-4">
-            <button className="btn bg-color custom-bg-text px-4" onClick={() => submitExam(false)} disabled={submitting}>
-              {submitting ? "Submitting..." : "Submit Exam"}
+            <button className="btn bg-color custom-bg-text px-4 d-flex align-items-center gap-2" onClick={() => submitExam(false)} disabled={submitting}>
+              {submitting ? (
+                <>
+                  <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                  Submitting...
+                </>
+              ) : (
+                "Submit Exam"
+              )}
             </button>
           </div>
         </div>

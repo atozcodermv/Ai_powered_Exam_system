@@ -37,6 +37,7 @@ const UserRegister = () => {
   });
   const [errors, setErrors] = useState({});
   const [isUploading, setIsUploading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleProfileImageUpload = async (e) => {
     const file = e.target.files[0];
@@ -134,6 +135,7 @@ const UserRegister = () => {
       return;
     }
 
+    setIsSubmitting(true);
     fetch(url + "/user/register/request-otp", {
       method: "POST",
       headers: {
@@ -163,7 +165,8 @@ const UserRegister = () => {
         .catch((error) => {
           console.error(error);
           showErrorToast("It seems server is down.");
-        });
+        })
+        .finally(() => setIsSubmitting(false));
   };
 
   return (
@@ -354,7 +357,8 @@ const UserRegister = () => {
                     <input
                         type="submit"
                         className="btn bg-color custom-bg-text"
-                        value="Register User"
+                        value={isSubmitting ? "Registering..." : "Register User"}
+                        disabled={isSubmitting || isUploading}
                     />
                   </div>
                   <ToastContainer />

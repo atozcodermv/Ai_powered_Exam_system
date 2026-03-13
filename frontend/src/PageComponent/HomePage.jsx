@@ -1,135 +1,449 @@
-import Carousel from "./Carousel";
-import Footer from "../NavbarComponent/Footer";
+import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
-import exam_1 from "../images/exam_1.png";
-import exam_2 from "../images/exam_2.png";
+import Footer from "../NavbarComponent/Footer";
+import {
+  Container,
+  Grid,
+  Typography,
+  Button,
+  Box,
+  Card,
+  CardContent,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Paper,
+  useTheme,
+} from "@mui/material";
+import smart_exam from "../images/smart_exam.png";
+import monitoring from "../images/monitoring.png";
+import descriptive from "../images/descriptive.png";
+import mock from "../images/mock.png";
+import chart from "../images/chart.png";
+import bot from "../images/bot.png";
 
-
-
-
-<link href="path/to/tailwind.min.css" rel="stylesheet"></link>
+// Icons 
+import PsychologyIcon from '@mui/icons-material/Psychology';
+import TrackChangesIcon from '@mui/icons-material/TrackChanges';
+import DashboardCustomizeIcon from '@mui/icons-material/DashboardCustomize';
+import SecurityIcon from '@mui/icons-material/Security';
+import AssessmentIcon from '@mui/icons-material/Assessment';
+import InsightsIcon from '@mui/icons-material/Insights';
 
 const HomePage = () => {
+  const theme = useTheme();
 
-  const data = [
-    { class: 'Grade 1 (Beginners)', time: '17:00 to 18:00', days: 'MON, WED, SAT' },
-    { class: 'Grade 2 (Intermediate)', time: '18:00 to 19:00', days: 'MON, THUR, SAT' },
-    { class: 'Grade 3 (Professionals)', time: '19:00 to 20:00', days: 'WED, THUR, SAT' },
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
+  const sessionData = [
+    { id: 1, class: "Grade 1 (Beginners)", time: "17:00 to 18:00", days: "MON, WED, SAT" },
+    { id: 2, class: "Grade 2 (Intermediate)", time: "18:00 to 19:00", days: "MON, THUR, SAT" },
+    { id: 3, class: "Grade 3 (Professionals)", time: "19:00 to 20:00", days: "WED, THUR, SAT" },
+  ];
+
+  const features = [
+    {
+      title: "AI Proctoring",
+      description: "Advanced continuous monitoring ensures exam integrity and securely tracks tab switching or unusual activity.",
+      icon: <SecurityIcon fontSize="large" color="primary" />,
+      alt: "AI powered exam monitoring system illustration",
+      image: monitoring
+    },
+    {
+      title: "Automated Evaluation",
+      description: "Instant AI-driven assessment for both objective and descriptive answers drastically cuts grading time.",
+      icon: <PsychologyIcon fontSize="large" color="primary" />,
+      alt: "AI evaluation of descriptive answers",
+      image: descriptive
+    },
+    {
+      title: "Mock Exams",
+      description: "Practice makes perfect. Simulate real exam conditions to build confidence and refine your strategy.",
+      icon: <TrackChangesIcon fontSize="large" color="primary" />,
+      alt: "online mock test dashboard",
+      image: mock
+    },
+    {
+      title: "Topic-wise Testing",
+      description: "Target specific areas of weakness with customized quizzes generated dynamically.",
+      icon: <DashboardCustomizeIcon fontSize="large" color="primary" />,
+      alt: "students taking computer based exam",
+      image: mock
+    },
+    {
+      title: "Performance Analytics",
+      description: "Visualize your growth over time with deep insights and statistical breakdowns.",
+      icon: <AssessmentIcon fontSize="large" color="primary" />,
+      alt: "student performance analytics chart",
+      image: chart
+    },
+    {
+      title: "Secure Environment",
+      description: "Bank-grade encryption safeguards student data and institutional intellectual property.",
+      icon: <InsightsIcon fontSize="large" color="primary" />,
+      alt: "online exam dashboard interface",
+      image: smart_exam
+    }
   ];
 
 
-
-
-
-
   return (
-    <div className="container-fluid mb-2">
-      <div className="container mt-5">
-        <div className="row">
-          <div className="col-md-8 text-color">
-            <h1>Welcome to Smart Exam Portal </h1>
-            <p>
-              <br></br>
-           
-              <h3>
-              Unlock your full potential with our tailored educational sessions
-              </h3>
-            </p>
-            <ul>
+    <Box sx={{ backgroundColor: "#f8f9fc", minHeight: "100vh", overflowX: "hidden" }}>
 
-<li>Engaging Weekly Sessions.</li>
-<li>Comprehensive Syllabus Coverage, Topic by Topic.</li>
-<li>Topic-Specific Exams.</li>
-<li>Mock Exams for Effective Preparation</li>
-<li>Dedicated Sessions for Grade 1 to Grade 3.</li>
-<li>Flexible Learning: Individual and Group Sessions.</li>
+      {/* 1. Hero Section */}
+      <Box
+        sx={{
+          background: "linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)",
+          color: "white",
+          pt: { xs: 8, md: 14 },
+          pb: { xs: 8, md: 14 },
+          boxShadow: theme.shadows[4]
+        }}
+      >
+        <Container maxWidth="lg">
+          <Grid container spacing={6} alignItems="center">
+            <Grid item xs={12} md={6}>
+              <Typography variant="h2" component="h1" fontWeight={800} gutterBottom sx={{ fontSize: { xs: "2.5rem", md: "3.5rem" } }}>
+                AI-Powered <br />
+                <span style={{ color: "#4facfe" }}>Smart Exam Platform</span>
+              </Typography>
+              <Typography variant="h6" sx={{ opacity: 0.9, mb: 4, fontWeight: 400, lineHeight: 1.6 }}>
+                Unlock your full potential with automated, secure exams, cheating detection, and intelligent evaluation algorithms designed for the future of education.
+              </Typography>
+              <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+                <Button
+                  component={Link}
+                  to="/user/login"
+                  variant="contained"
+                  size="large"
+                  sx={{
+                    bgcolor: 'white',
+                    color: '#1e3c72',
+                    px: 4,
+                    py: 1.5,
+                    fontWeight: 700,
+                    borderRadius: '30px',
+                    '&:hover': { bgcolor: '#f0f0f0' }
+                  }}
+                >
+                  Start Exam
+                </Button>
+                <Button
+                  component={Link}
+                  to="/user/login"
+                  variant="outlined"
+                  size="large"
+                  sx={{
+                    color: 'white',
+                    borderColor: 'rgba(255,255,255,0.5)',
+                    px: 4,
+                    py: 1.5,
+                    fontWeight: 600,
+                    borderRadius: '30px',
+                    '&:hover': { borderColor: 'white', bgcolor: 'rgba(255,255,255,0.1)' }
+                  }}
+                >
+                  Explore Mock Tests
+                </Button>
+              </Box>
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <Box
+                sx={{
+                  width: '100%',
+                  height: { xs: '250px', md: '400px' },
+                  borderRadius: '24px',
+                  backgroundColor: 'rgba(255,255,255,0.1)',
+                  backdropFilter: 'blur(10px)',
+                  border: '1px solid rgba(255,255,255,0.2)',
+                  boxShadow: '0 20px 40px rgba(0,0,0,0.2)',
+                  overflow: 'hidden'
+                }}
+              >
+                <Box
+                  src={smart_exam}
+                  component="img"
+                  alt="AI powered online examination illustration"
+                  sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                />
+              </Box>
+            </Grid>
+          </Grid>
+        </Container>
+      </Box>
 
-</ul>
-<br></br>
+      {/* 2. Features Grid */}
+      <Container maxWidth="lg" sx={{ py: { xs: 8, md: 12 } }}>
+        <Typography variant="h3" align="center" fontWeight={700} color="text.primary" gutterBottom>
+          Our <span style={{ color: "#2a5298" }}>Intelligent</span> Features
+        </Typography>
+        <Typography variant="h6" align="center" color="text.secondary" sx={{ mb: 8, maxWidth: "700px", mx: "auto" }}>
+          Built with cutting-edge technology to ensure comprehensive syllabus coverage, precise testing, and robust analytics.
+        </Typography>
 
-<h3>Session Schedule: </h3>
-
-
-
-
-<div className="overflow-x-auto">
-      <table className="table-auto min-w-full">
-        <thead>
-          <tr>
-         
-            <th className="px-4 py-2">Class</th>
-            <th className="px-4 py-2">Time</th>
-            <th className="px-4 py-2">Days</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.map((item) => (
-            <tr key={item.id} className="bg-gray-100 border-b">
-              
-              <td className="px-4 py-2">{item.class}</td>
-              <td className="px-4 py-2">{item.time}</td>
-              <td className="px-4 py-2">{item.days}</td>
-            </tr>
+        <Grid container spacing={4}>
+          {features.map((feature, index) => (
+            <Grid item xs={12} sm={6} md={4} key={index}>
+              <Card
+                elevation={0}
+                sx={{
+                  height: '100%',
+                  borderRadius: '20px',
+                  border: '1px solid rgba(0,0,0,0.08)',
+                  transition: 'transform 0.3s ease, box-shadow 0.3s ease',
+                  '&:hover': {
+                    transform: 'translateY(-8px)',
+                    boxShadow: '0 12px 24px rgba(0,0,0,0.08)',
+                    borderColor: 'transparent'
+                  }
+                }}
+              >
+                <CardContent sx={{ p: 4, display: 'flex', flexDirection: 'column', height: '100%' }}>
+                  <Box sx={{
+                    bgcolor: 'rgba(42, 82, 152, 0.1)',
+                    display: 'inline-flex',
+                    p: 2,
+                    borderRadius: '16px',
+                    mb: 3
+                  }}>
+                    {feature.icon}
+                  </Box>
+                  <Typography variant="h5" component="h3" fontWeight={700} mb={2} color="text.primary">
+                    {feature.title}
+                  </Typography>
+                  <Typography variant="body1" color="text.secondary" sx={{ mb: 3, lineHeight: 1.6, flexGrow: 1 }}>
+                    {feature.description}
+                  </Typography>
+                  <Box
+                    sx={{
+                      width: '100%',
+                      height: '140px',
+                      bgcolor: '#f0f4f8',
+                      borderRadius: '12px',
+                      overflow: 'hidden'
+                    }}
+                  >
+                    <Box
+                      component="img"
+                      src={feature.image}
+                      alt={feature.alt}
+                      sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                    />
+                  </Box>
+                </CardContent>
+              </Card>
+            </Grid>
           ))}
-        </tbody>
-      </table>
-    </div>
+        </Grid>
+      </Container>
 
+      {/* 3. Session Schedule & Mock Exams Section */}
+      <Box sx={{ bgcolor: 'white', py: { xs: 8, md: 10 }, borderTop: '1px solid #eaebf0', borderBottom: '1px solid #eaebf0' }}>
+        <Container maxWidth="lg">
+          <Grid container spacing={6} alignItems="stretch">
+            {/* Session Schedule */}
+            <Grid item xs={12} lg={7}>
+              <Box mb={4}>
+                <Typography variant="h4" fontWeight={700} color="text.primary" gutterBottom>
+                  Session Schedule
+                </Typography>
+                <Typography variant="body1" color="text.secondary">
+                  Join our dedicated live sessions tailored for all grade levels.
+                </Typography>
+              </Box>
 
+              <TableContainer component={Paper} elevation={0} sx={{ borderRadius: '16px', border: '1px solid #eaebf0', overflow: 'hidden' }}>
+                <Table sx={{ minWidth: 500 }} aria-label="schedule table">
+                  <TableHead sx={{ bgcolor: '#f4f6f8' }}>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 700, color: '#333' }}>Class Grade</TableCell>
+                      <TableCell align="left" sx={{ fontWeight: 700, color: '#333' }}>Time Slot</TableCell>
+                      <TableCell align="left" sx={{ fontWeight: 700, color: '#333' }}>Active Days</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {sessionData.map((row) => (
+                      <TableRow
+                        key={row.id}
+                        sx={{ '&:last-child td, &:last-child th': { border: 0 }, '&:hover': { bgcolor: '#fbfbfd' } }}
+                      >
+                        <TableCell component="th" scope="row" sx={{ py: 2.5, fontWeight: 600, color: '#1e3c72' }}>
+                          {row.class}
+                        </TableCell>
+                        <TableCell align="left" sx={{ py: 2.5, color: '#555' }}>{row.time}</TableCell>
+                        <TableCell align="left" sx={{ py: 2.5, color: '#555' }}>{row.days}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </TableContainer>
 
+              <Box
+                sx={{
+                  width: '100%',
+                  height: '120px',
+                  mt: 4,
+                  bgcolor: '#f8f9fc',
+                  borderRadius: '16px',
+                  border: '1px dashed #d0d7e2',
+                  overflow: 'hidden'
+                }}
+              >
+                <Box
+                  component="img"
+                  src={mock}
+                  alt="online class schedule dashboard illustration"
+                  sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                />
+              </Box>
+            </Grid>
 
-            <p>
-            <p>
-              <h3>
-              <br></br>
+            {/* Mock Exams Highlight */}
+            <Grid item xs={12} lg={5}>
+              <Card
+                sx={{
+                  height: '100%',
+                  borderRadius: '24px',
+                  background: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+                  color: 'white',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  boxShadow: '0 20px 40px rgba(79, 172, 254, 0.3)'
+                }}
+              >
+                <CardContent sx={{ p: { xs: 4, md: 5 }, flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
+                  <Typography variant="h3" fontWeight={800} gutterBottom sx={{ mt: 2 }}>
+                    Mock Exams
+                  </Typography>
+                  <Typography variant="h6" sx={{ fontWeight: 400, opacity: 0.9, mb: 4 }}>
+                    Start preparing with our highly accurate mock exams designed to match the exact pattern and difficulty of your finals.
+                  </Typography>
 
-              Mock Exams 
-              </h3>
-            </p>
-            </p>
-            <Link to="/user/login" className="btn bg-color custom-bg-text">
-              Get Started
-            </Link>
-          </div>
-          <div className="col-md-4">
-            <img
-              src={exam_1}
-              alt="Logo"
-              width="400"
-              height="auto"
-              className="home-image"
-            />
-          </div>
-        </div>
+                  <Box
+                    sx={{
+                      width: '100%',
+                      height: '180px',
+                      mb: 4,
+                      bgcolor: 'rgba(0,0,0,0.1)',
+                      borderRadius: '16px',
+                      border: '1px solid rgba(255,255,255,0.2)',
+                      overflow: 'hidden'
+                    }}
+                  >
+                    <Box
+                      component="img"
+                      src={mock}
+                      alt="student taking online mock exam on laptop"
+                      sx={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.9 }}
+                    />
+                  </Box>
 
-        <div className="row mt-5">
-          <div className="col-md-4">
-            <img
-              src={exam_2}
-              alt="Logo"
-              width="350"
-              height="auto"
-              className="home-image"
-            />
-          </div>
-          <div className="col-md-8 text-color">
-          <br></br>
+                  <Box sx={{ mt: 'auto' }}>
+                    <Button
+                      component={Link}
+                      to="/user/login"
+                      variant="contained"
+                      fullWidth
+                      sx={{
+                        bgcolor: 'white',
+                        color: '#0083B0',
+                        py: 2,
+                        fontSize: '1.1rem',
+                        fontWeight: 700,
+                        borderRadius: '16px',
+                        '&:hover': { bgcolor: '#f8f9fa' }
+                      }}
+                    >
+                      Get Started Now
+                    </Button>
+                  </Box>
+                </CardContent>
+              </Card>
+            </Grid>
+          </Grid>
+        </Container>
+      </Box>
 
-            <h1 className="ms-5">Simplify and Upgrade Your skills</h1>
-          
-            <Link to="/user/login" className="btn bg-color custom-bg-text ms-5">
-              Get Started
-            </Link>
-          </div>
-        </div>
-      </div>
-      <hr />
+      {/* 4. Promotional Banner Section */}
+      <Container maxWidth="lg" sx={{ py: { xs: 8, md: 12 } }}>
+        <Box
+          sx={{
+            bgcolor: '#1a2942',
+            borderRadius: '32px',
+            overflow: 'hidden',
+            position: 'relative',
+            px: { xs: 3, md: 8 },
+            py: { xs: 6, md: 10 },
+            textAlign: 'center',
+            boxShadow: theme.shadows[10]
+          }}
+        >
+          {/* Abstract background shapes */}
+          <Box sx={{ position: 'absolute', top: '-50%', left: '-20%', width: { xs: '300px', md: '500px' }, height: { xs: '300px', md: '500px' }, borderRadius: '50%', background: 'radial-gradient(circle, rgba(79,172,254,0.15) 0%, rgba(0,0,0,0) 70%)' }} />
+          <Box sx={{ position: 'absolute', bottom: '-50%', right: '-20%', width: { xs: '300px', md: '500px' }, height: { xs: '300px', md: '500px' }, borderRadius: '50%', background: 'radial-gradient(circle, rgba(132,94,194,0.15) 0%, rgba(0,0,0,0) 70%)' }} />
 
-    
-    
+          <Box sx={{ position: 'relative', zIndex: 1 }}>
+            <Typography variant="h3" fontWeight={800} color="white" gutterBottom sx={{ fontSize: { xs: "2rem", md: "3rem" } }}>
+              Simplify and Upgrade Your Skills
+            </Typography>
+            <Typography variant="h6" sx={{ color: 'rgba(255,255,255,0.7)', mb: 6, maxWidth: '600px', mx: 'auto', fontWeight: 400 }}>
+              Join thousands of students leveraging AI to improve their knowledge, test-taking strategies, and overall educational journey.
+            </Typography>
 
+            <Box
+              sx={{
+                width: '100%',
+                maxWidth: '700px',
+                height: { xs: '200px', md: '250px' },
+                mx: 'auto',
+                mb: 6,
+                background: 'linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)',
+                borderRadius: '24px',
+                border: '1px solid rgba(255,255,255,0.1)',
+                backdropFilter: 'blur(10px)',
+                overflow: 'hidden'
+              }}
+            >
+              <Box
+                component="img"
+                src={bot}
+                alt="AI assisted learning platform illustration"
+                sx={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.8 }}
+              />
+            </Box>
+
+            <Button
+              component={Link}
+              to="/user/login"
+              variant="contained"
+              size="large"
+              sx={{
+                bgcolor: '#4facfe',
+                color: 'white',
+                px: 6,
+                py: 2,
+                fontSize: '1.2rem',
+                fontWeight: 700,
+                borderRadius: '30px',
+                textTransform: 'none',
+                boxShadow: '0 8px 20px rgba(79,172,254,0.4)',
+                '&:hover': { bgcolor: '#00f2fe' }
+              }}
+            >
+              Start Your Journey
+            </Button>
+          </Box>
+        </Box>
+      </Container>
+
+      {/* Footer remains original layout */}
       <Footer />
-    </div>
+    </Box>
   );
 };
 

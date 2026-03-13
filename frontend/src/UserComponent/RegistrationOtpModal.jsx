@@ -165,6 +165,7 @@ const RegistrationOtpModal = ({
     } catch (error) {
       console.error(error);
       showErrorToast("It seems server is down.");
+    } finally {
       setIsSubmitting(false);
     }
   };

@@ -7,6 +7,10 @@ const HeaderTeacher = () => {
   const teacher = JSON.parse(sessionStorage.getItem("active-teacher"));
 
   const userLogout = () => {
+    sessionStorage.removeItem("active-teacher");
+    sessionStorage.removeItem("teacher-jwtToken");
+    window.dispatchEvent(new Event("auth-change"));
+    navigate("/home");
     toast.success("Logged out!!!", {
       position: "top-center",
       autoClose: 1000,
@@ -16,114 +20,69 @@ const HeaderTeacher = () => {
       draggable: true,
       progress: undefined,
     });
-    sessionStorage.removeItem("active-teacher");
-    sessionStorage.removeItem("teacher-jwtToken");
-    setTimeout(() => {
-      window.location.href = "/home";
-    }, 2000); // Redirect after 3 seconds
   };
-
   const viewProfile = () => {
     navigate("/user/profile/detail", { state: teacher });
   };
 
   return (
-    <ul class="navbar-nav ms-auto mb-2 mb-lg-0 me-5">
-      <li class="nav-item">
-        <Link
-          to="/user/student/register"
-          class="nav-link active"
-          aria-current="page"
-        >
-          <b className="text-color">Register Student</b>
+    <ul className="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center gap-2">
+      <li className="nav-item">
+        <Link to="/user/student/register" className="nav-link fw-semibold hover-effect text-dark" aria-current="page">
+          Register Student
         </Link>
       </li>
-      <li class="nav-item">
-        <Link
-          to="/teacher/grade/student/all"
-          class="nav-link active"
-          aria-current="page"
-        >
-          <b className="text-color">View Students</b>
+      <li className="nav-item">
+        <Link to="/teacher/grade/student/all" className="nav-link fw-semibold hover-effect text-dark" aria-current="page">
+          View Students
         </Link>
       </li>
-      <li class="nav-item">
-        <Link to="/exam/add" class="nav-link active" aria-current="page">
-          <b className="text-color">Add Exam</b>
+      <li className="nav-item">
+        <Link to="/exam/add" className="nav-link fw-semibold hover-effect text-dark" aria-current="page">
+          Add Exam
         </Link>
       </li>
-      <li class="nav-item">
-        <Link
-          to="/exam/grade-wise/upcoming"
-          class="nav-link active"
-          aria-current="page"
-        >
-          <b className="text-color">Upcoming Exams</b>
+      <li className="nav-item">
+        <Link to="/exam/grade-wise/upcoming" className="nav-link fw-semibold hover-effect text-dark" aria-current="page">
+          Upcoming Exams
         </Link>
       </li>
-      <li class="nav-item">
-        <Link
-          to="/exam/grade-wise/previous"
-          class="nav-link active"
-          aria-current="page"
-        >
-          <b className="text-color">Previous Exams</b>
+      <li className="nav-item">
+        <Link to="/exam/grade-wise/previous" className="nav-link fw-semibold hover-effect text-dark" aria-current="page">
+          Previous Exams
         </Link>
       </li>
 
-      <li class="nav-item">
-        <Link
-          to="/exam/grade/student/result/"
-          class="nav-link active"
-          aria-current="page"
-        >
-          <b className="text-color">Student Results</b>
+      <li className="nav-item">
+        <Link to="/exam/grade/student/result/" className="nav-link fw-semibold hover-effect text-dark" aria-current="page">
+          Student Results
         </Link>
       </li>
-      <li class="nav-item">
-        <Link
-          to="/exam/grade-wise/evaluateexam"
-          class="nav-link active"
-          aria-current="page"
-        >
-          <b className="text-color">Mark Descriptive Exam</b>
+      <li className="nav-item">
+        <Link to="/exam/grade-wise/evaluateexam" className="nav-link fw-semibold hover-effect text-dark" aria-current="page">
+          Mark Descriptive Exam
         </Link>
       </li>
-      <li class="nav-item">
-        <Link
-          to="/exam/student/grade-wise/studentchatting"
-          class="nav-link active"
-          aria-current="page"
-        >
-          <b className="text-color">Student Chat</b>
+      <li className="nav-item">
+        <Link to="/exam/student/grade-wise/studentchatting" className="nav-link fw-semibold hover-effect text-dark" aria-current="page">
+          Student Chat
         </Link>
       </li>
-      {teacher && teacher.grade && (<li className="nav-item">
-        <Link
-          to={`/admin/grade/${teacher.grade.id}/course/`}
-          className="nav-link active"
-          aria-current="page"
-        >
-          <b className="text-color">View Courses</b>
-        </Link>
-      </li>
-  )}
-      <li class="nav-item">
-        <div class="nav-link active" aria-current="page">
-          <b className="text-color" onClick={viewProfile}>
-            My Profile
-          </b>
+      {teacher && teacher.grade && (
+        <li className="nav-item">
+          <Link to={`/admin/grade/${teacher.grade.id}/course/`} className="nav-link fw-semibold hover-effect text-dark" aria-current="page">
+            View Courses
+          </Link>
+        </li>
+      )}
+      <li className="nav-item">
+        <div className="nav-link fw-semibold hover-effect text-dark" aria-current="page" style={{ cursor: "pointer" }} onClick={viewProfile}>
+          My Profile
         </div>
       </li>
-      <li class="nav-item">
-        <Link
-          to=""
-          class="nav-link active"
-          aria-current="page"
-          onClick={userLogout}
-          navigate 
-        >
-          <b className="text-color">Logout</b>
+      <li className="nav-item">
+        <Link to="" className="nav-link fw-bold text-danger hover-effect" aria-current="page" onClick={userLogout}>
+          Logout
         </Link>
       </li>
     </ul>
