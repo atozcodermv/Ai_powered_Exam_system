@@ -37,6 +37,5 @@ public class DescriptiveQuestionRequest {
     public static class DescriptiveQuestionPayload {
         private String questionContent;
         private double totalMarks;
-        private String expectedAnswer;
     }
 }

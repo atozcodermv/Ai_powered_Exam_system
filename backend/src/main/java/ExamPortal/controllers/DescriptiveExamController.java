@@ -6,10 +6,14 @@ import ExamPortal.entities.DescriptiveEvaluationRequest;
 import ExamPortal.entities.DescriptiveEvaluationResponse;
 import ExamPortal.entities.DescriptiveQuestionRequest;
 import ExamPortal.entities.DescriptiveQuestionResponse;
+import ExamPortal.dto.AiEvaluationRequestDto;
+import ExamPortal.dto.AiEvaluationResponseDto;
 import ExamPortal.resource.DescriptiveExamResource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("api/descriptive")
@@ -49,4 +53,10 @@ public class DescriptiveExamController {
     public ResponseEntity<CommonApiResponse> evaluateAnswers(@RequestBody DescriptiveEvaluationRequest request) {
         return descriptiveExamResource.evaluateAnswers(request);
     }
+
+    @PostMapping("/evaluation/ai-grade")
+    public ResponseEntity<List<AiEvaluationResponseDto>> aiGradeAnswers(@RequestBody AiEvaluationRequestDto request) {
+        return descriptiveExamResource.aiGradeAnswers(request);
+    }
 }
+

@@ -3,6 +3,7 @@ package ExamPortal.services;
 import ExamPortal.dto.AiDescriptiveResponseDto;
 import ExamPortal.dto.AiMcqResponseDto;
 import ExamPortal.dto.AiQuestionRequestDto;
+import ExamPortal.dto.AiEvaluationResponseDto;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -11,6 +12,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class AiQuestionGenerationService {
@@ -146,8 +148,6 @@ public class AiQuestionGenerationService {
                         "QUESTION RULES:\n" +
                         "• Each question must require a detailed but CONCISE explanation.\n" +
                         "• questionText must never be empty.\n" +
-                        "• expectedAnswer must be clear, structured, and limited to approx 150 words to prevent response truncation.\n" +
-                        "• The expectedAnswer should be suitable for grading student answers.\n" +
                         "• Questions must match the requested difficulty level.\n\n" +
 
                         "RESPONSE FORMAT RULES:\n" +
@@ -162,8 +162,7 @@ public class AiQuestionGenerationService {
                         "STRICT JSON FORMAT:\n" +
                         "[\n" +
                         "  {\n" +
-                        "    \"questionText\": \"The descriptive question text\",\n" +
-                        "    \"expectedAnswer\": \"Detailed expected answer explaining the concept\"\n" +
+                        "    \"questionText\": \"The descriptive question text\"\n" +
                         "  }\n" +
                         "]\n\n" +
 
@@ -182,5 +181,63 @@ public class AiQuestionGenerationService {
                 .content();
 
         return parseResponse(rawResponse, new TypeReference<List<AiDescriptiveResponseDto>>() {});
+    }
+
+    public List<AiEvaluationResponseDto> evaluateDescriptiveAnswers(List<Map<String, Object>> gradingBatch) {
+        String batchJson;
+        try {
+            batchJson = objectMapper.writeValueAsString(gradingBatch);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to serialize grading batch", e);
+        }
+
+        String promptMessage = String.format(
+                "You are an expert AI teacher evaluating student answers for a descriptive exam.\n\n" +
+
+                        "INPUT BATCH (JSON):\n" +
+                        "%s\n\n" +
+
+                        "EVALUATION INSTRUCTIONS:\n" +
+                        "The input contains multiple questions and student answers. Each question has its own 'totalMarks'.\n\n" +
+
+                        "GRADING RULES:\n" +
+                        "1. Evaluate each student's answer using your general academic knowledge of the topic.\n" +
+                        "2. Do NOT rely only on the wording of the question text.\n" +
+                        "3. Use external conceptual knowledge to determine if the student's answer is correct, complete, and conceptually accurate.\n" +
+                        "4. Consider correctness, completeness, clarity, and conceptual understanding.\n" +
+                        "5. Each question includes a 'totalMarks' value which represents the maximum marks for that question.\n" +
+                        "6. Assign 'awardedMarks' proportionally based on answer quality.\n" +
+                        "7. 'awardedMarks' MUST always be between 0 and the 'totalMarks' of that specific question.\n" +
+                        "8. NEVER assume a fixed grading scale like 10 or 100. Always use the provided 'totalMarks'.\n" +
+                        "9. Evaluate each question independently because different questions may have different totalMarks (20, 30, 40, 50, etc.).\n" +
+                        "10. Use decimal marks only if necessary (example: 12.5).\n\n" +
+
+                        "FEEDBACK RULES:\n" +
+                        "- Provide a short feedback (1–2 sentences).\n" +
+                        "- Mention missing concepts or incorrect explanations if any.\n\n" +
+
+                        "RESPONSE FORMAT RULES:\n" +
+                        "- Return ONLY valid JSON.\n" +
+                        "- Do NOT include markdown formatting.\n" +
+                        "- Do NOT include comments or explanations outside JSON.\n" +
+                        "- Escape quotes and special characters properly.\n\n" +
+
+                        "STRICT JSON FORMAT:\n" +
+                        "[\n" +
+                        "  {\n" +
+                        "    \"questionId\": 123,\n" +
+                        "    \"awardedMarks\": 18,\n" +
+                        "    \"feedback\": \"Answer demonstrates basic understanding but misses key concepts.\"\n" +
+                        "  }\n" +
+                        "]\n",
+                batchJson
+        );
+
+        String rawResponse = chatClient.prompt()
+                .user(promptMessage)
+                .call()
+                .content();
+
+        return parseResponse(rawResponse, new TypeReference<List<AiEvaluationResponseDto>>() {});
     }
 }

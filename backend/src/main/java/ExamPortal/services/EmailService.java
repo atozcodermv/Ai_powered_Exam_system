@@ -163,4 +163,19 @@ public class EmailService {
 
         sendEmail(to, "Exam Result: " + examName + " - " + status, body);
     }
+
+    public void sendForgotPasswordOtpEmail(String to, String otp) {
+        String body = "<div style='font-family:Arial,sans-serif;color:#222;line-height:1.6;'>"
+                + "<h2 style='margin-bottom:12px;'>Password Reset Request</h2>"
+                + "<p>Hello,</p>"
+                + "<p>We received a request to reset the password associated with this email address.</p>"
+                + "<div style='background:#f6f8fa;border:1px solid #d0d7de;border-radius:8px;padding:16px;margin:20px 0;text-align:center;'>"
+                + "<h3 style='margin:0;color:#004a99;letter-spacing:2px;'>" + otp + "</h3>"
+                + "</div>"
+                + "<p>This OTP is valid for 5 minutes. If you did not request a password reset, please ignore this email.</p>"
+                + "<p>Best regards,<br/>" + PLATFORM_NAME + " Team</p>"
+                + "</div>";
+
+        sendEmail(to, "Password Reset OTP - " + PLATFORM_NAME, body);
+    }
 }

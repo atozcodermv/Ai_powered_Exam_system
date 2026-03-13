@@ -18,6 +18,9 @@ const EvaluateDescriptiveQuestion = () => {
   const [saving, setSaving] = useState(false);
   const [examListLoading, setExamListLoading] = useState(false);
   
+  // AI Evaluation state
+  const [isAiEvaluating, setIsAiEvaluating] = useState(false);
+
   // Plagiarism states
   const [isCheckingPlagiarism, setIsCheckingPlagiarism] = useState(false);
   const [showPlagiarismModal, setShowPlagiarismModal] = useState(false);
@@ -185,6 +188,44 @@ const EvaluateDescriptiveQuestion = () => {
     }
   };
 
+  const handleAiEvaluation = async () => {
+    if (!selectedExam || !selectedSubmission) {
+      toast.warning("Select a submission to evaluate.");
+      return;
+    }
+
+    setIsAiEvaluating(true);
+    try {
+      const response = await axios.post(`${url}/descriptive/evaluation/ai-grade`, {
+        examId: selectedExam.id,
+        studentId: selectedSubmission.student.id,
+      });
+
+      const aiScores = response.data || [];
+      if (aiScores.length === 0) {
+        toast.warning("AI Evaluation didn't return any scores.");
+        return;
+      }
+
+      const newScores = { ...scores };
+      let updatedCount = 0;
+      aiScores.forEach((aiScore) => {
+        if (aiScore.questionId && aiScore.awardedMarks !== undefined) {
+          newScores[aiScore.questionId] = aiScore.awardedMarks;
+          updatedCount++;
+        }
+      });
+
+      setScores(newScores);
+      toast.success(`Successfully populated ${updatedCount} AI-graded scores.`);
+    } catch (error) {
+      console.error("AI Evaluation Error:", error);
+      toast.error("Failed to execute AI Descriptive Answer Evaluation.");
+    } finally {
+      setIsAiEvaluating(false);
+    }
+  };
+
   const handleCheckPlagiarism = async () => {
     if (!selectedExam || submissions.length === 0) {
       toast.warning("No submissions available to check.");
@@ -282,8 +323,22 @@ const EvaluateDescriptiveQuestion = () => {
                   <>
                     <div className="d-flex flex-column flex-md-row justify-content-between gap-3 mb-4">
                       <div>
-                        <div className="d-flex align-items-center gap-3 mb-2">
+                        <div className="d-flex align-items-center gap-3 mb-2 flex-wrap">
                           <h5 className="mb-0">Student Submissions</h5>
+                          <button 
+                            className="btn btn-sm btn-primary d-flex align-items-center gap-2 shadow-sm"
+                            onClick={handleAiEvaluation}
+                            disabled={isAiEvaluating}
+                          >
+                            {isAiEvaluating ? (
+                              <>
+                                <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                                AI Evaluating...
+                              </>
+                            ) : (
+                              "✨ AI Descriptive Answer Evaluation"
+                            )}
+                          </button>
                           <button 
                             className="btn btn-sm btn-danger d-flex align-items-center gap-2 shadow-sm"
                             onClick={handleCheckPlagiarism}

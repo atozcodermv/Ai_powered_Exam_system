@@ -7,7 +7,7 @@ import "../ExamComponent/descriptive-exam.css";
 
 const url = config.url.BASE_URL;
 
-const createEmptyQuestion = () => ({ questionContent: "", expectedAnswer: "", totalMarks: "" });
+const createEmptyQuestion = () => ({ questionContent: "", totalMarks: "" });
 
 const DescriptiveQuestion = () => {
   const navigate = useNavigate();
@@ -23,7 +23,6 @@ const DescriptiveQuestion = () => {
     const defaultMarks = marks || "";
     const newQuestions = aiQuestions.map((q) => ({
       questionContent: q.questionText || "",
-      expectedAnswer: q.expectedAnswer || "",
       totalMarks: defaultMarks,
     }));
     
@@ -92,7 +91,6 @@ const DescriptiveQuestion = () => {
           examId: exam.id,
           questions: questions.map((question) => ({
             questionContent: question.questionContent.trim(),
-            expectedAnswer: question.expectedAnswer ? question.expectedAnswer.trim() : "",
             totalMarks: Number(question.totalMarks),
           })),
         }),
@@ -204,18 +202,6 @@ const DescriptiveQuestion = () => {
                           handleQuestionChange(index, "questionContent", event.target.value)
                         }
                         placeholder="Write the descriptive prompt, case study, or theory question here..."
-                      />
-                    </div>
-                    <div className="mb-3">
-                      <label className="form-label fw-bold">Expected Answer (Optional)</label>
-                      <textarea
-                        className="form-control descriptive-textarea option"
-                        value={question.expectedAnswer || ""}
-                        onChange={(event) =>
-                          handleQuestionChange(index, "expectedAnswer", event.target.value)
-                        }
-                        placeholder="Expected answer or grading rubric guidelines..."
-                        rows={3}
                       />
                     </div>
                     <div className="row align-items-end g-3">

@@ -57,6 +57,21 @@ public class UserController {
 		return userResource.login(userLoginRequest);
 	}
 
+	@PostMapping("/forgot-password/generate-otp")
+	public ResponseEntity<CommonApiResponse> generateForgotPasswordOtp(@RequestBody ForgotPasswordRequestDto request) {
+		return userResource.generateForgotPasswordOtp(request);
+	}
+
+	@PostMapping("/forgot-password/verify-otp")
+	public ResponseEntity<CommonApiResponse> verifyForgotPasswordOtp(@RequestBody ResetPasswordRequestDto request) {
+		return userResource.verifyForgotPasswordOtp(request);
+	}
+
+	@PostMapping("/forgot-password/reset")
+	public ResponseEntity<CommonApiResponse> resetPassword(@RequestBody ResetPasswordRequestDto request) {
+		return userResource.resetPassword(request);
+	}
+
 
 	@GetMapping("/fetch/role-wise")
 	// Api to get Users By Role

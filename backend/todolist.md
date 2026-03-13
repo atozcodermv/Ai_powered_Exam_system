@@ -1,6 +1,7 @@
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 1.) AI Question Generator and give the explain of this topic in detail
 2.) AI Descriptive Answer Evaluation
 <<<<<<< HEAD
@@ -31,8 +32,11 @@ auth0 login
 =======
 >>>>>>> b57fae2 (login security and  email serveries for result is added)
 2.) AI Descriptive Answer Evaluation
+=======
+>>>>>>> 1e36dce (added the forget password model and cleanup the expected answer model)
 3.) forgetpassword function
 4.) user image upload
+5.) broswer swching not allowed in app in test period
 8.) Face detection if i weant to do this {
 user photo  upload  and send the image to the Gemini API and ask it to analyze the image  tab  swiching is not allowed in app
 }

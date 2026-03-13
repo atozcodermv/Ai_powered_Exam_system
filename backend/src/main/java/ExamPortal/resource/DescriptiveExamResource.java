@@ -6,7 +6,10 @@ import ExamPortal.services.DescriptiveQuestionService;
 import ExamPortal.services.ExamResultService;
 import ExamPortal.services.ExamService;
 import ExamPortal.services.UserService;
+import ExamPortal.services.AiQuestionGenerationService;
 import ExamPortal.utility.Constants;
+import ExamPortal.dto.AiEvaluationRequestDto;
+import ExamPortal.dto.AiEvaluationResponseDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,10 +50,10 @@ public class DescriptiveExamResource {
     private ExamResultService examResultService;
 
     @Autowired
-    private ExamPortal.services.ExpectedAnswerService expectedAnswerService;
+    private ExamPortal.services.EmailService emailService;
 
     @Autowired
-    private ExamPortal.services.EmailService emailService;
+    private AiQuestionGenerationService aiQuestionGenerationService;
 
     @org.springframework.beans.factory.annotation.Value("${com.examportal.universityName}")
     private String universityName;
@@ -90,17 +93,6 @@ public class DescriptiveExamResource {
         }
 
         List<DescriptiveQuestion> savedQuestions = descriptiveQuestionService.addQuestions(questions);
-
-        // Map payload expected answers internally with ordering assumption since payload lists matches questions list indexing
-        for (int i = 0; i < savedQuestions.size(); i++) {
-            String expectedText = request.getQuestions().get(i).getExpectedAnswer();
-            if (expectedText != null && !expectedText.trim().isEmpty()) {
-                ExpectedAnswer expectedAnswer = new ExpectedAnswer();
-                expectedAnswer.setDescriptiveQuestion(savedQuestions.get(i));
-                expectedAnswer.setExpectedAnswer(expectedText.trim());
-                expectedAnswerService.saveExpectedAnswer(expectedAnswer);
-            }
-        }
 
         exam.setDescriptiveQuestions(descriptiveQuestionService.getQuestionsByExam(exam));
 
@@ -364,6 +356,38 @@ public class DescriptiveExamResource {
         response.setSuccess(true);
         response.setResponseMessage("Descriptive evaluation submitted successfully");
         return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    public ResponseEntity<List<AiEvaluationResponseDto>> aiGradeAnswers(AiEvaluationRequestDto request) {
+        Exam exam = examService.getExamById(request.getExamId());
+        User student = userService.getUserById(request.getStudentId());
+
+        if (exam == null || student == null) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+
+        List<DescriptiveAnswer> answers = descriptiveAnswerService.getAnswersByExamAndStudent(exam.getId(), student.getId());
+        if (CollectionUtils.isEmpty(answers)) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+
+        List<Map<String, Object>> gradingBatch = new ArrayList<>();
+        for (DescriptiveAnswer answer : answers) {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("questionId", answer.getQuestion().getId());
+            item.put("questionText", answer.getQuestion().getQuestionContent());
+            item.put("totalMarks", answer.getQuestion().getTotalMarks());
+            item.put("studentAnswer", answer.getAnswerContent());
+            gradingBatch.add(item);
+        }
+
+        try {
+            List<AiEvaluationResponseDto> evaluationResults = aiQuestionGenerationService.evaluateDescriptiveAnswers(gradingBatch);
+            return new ResponseEntity<>(evaluationResults, HttpStatus.OK);
+        } catch (Exception e) {
+            log.error("AI Evaluation failed", e);
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        }
     }
 
     private double formatPercentage(double percentage) {

@@ -43,7 +43,11 @@ import ChatingTeacher from "./ChatComponent/ChatingTeacher";
 import DescriptiveQuestion from "./ExamQuestionComponent/DescriptiveQuestion";
 import EvaluateDescriptiveQuestion from "./ExamResultComponent/EvaluateDescriptiveQuestion";
 import AnalyticsDashboard from "./AdminComponent/AnalyticsDashboard";
+<<<<<<< HEAD
 >>>>>>> 8c562aa (added the admin dashbord)
+=======
+import ForgetPassword from "./UserComponent/ForgetPassword";
+>>>>>>> 1e36dce (added the forget password model and cleanup the expected answer model)
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
@@ -57,6 +61,7 @@ function App() {
           <Route path="/home" element={<HomePage/>}/>
           <Route path="/user/admin/register" element={<AdminRegisterForm/>}/>
           <Route path="/user/login" element={<UserLoginForm/>}/>
+          <Route path="/user/forgetpassword" element={<ForgetPassword/>}/>
           <Route path="/user/student/register" element={<UserRegister/>}/>
           <Route path="/user/teacher/register" element={<UserRegister/>}/>
           <Route path="/user/studentregister" element={<UserregisterForm/>}/>

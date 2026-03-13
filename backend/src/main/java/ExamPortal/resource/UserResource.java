@@ -5,6 +5,7 @@ import ExamPortal.entities.*;
 import ExamPortal.exception.UserSaveFailedException;
 import ExamPortal.repositories.ExamRepository;
 import ExamPortal.repositories.ExamResultRepository;
+import ExamPortal.repositories.ForgotPasswordSessionRepository;
 import ExamPortal.repositories.GradeRepository;
 import ExamPortal.repositories.PendingRegistrationRepository;
 import ExamPortal.repositories.StudentAnswerRepository;
@@ -83,6 +84,9 @@ public class UserResource {
 
 	@Autowired
 	private ExamPortal.services.LoginSecurityService loginSecurityService;
+
+	@Autowired
+	private ForgotPasswordSessionRepository forgotPasswordSessionRepository;
 
 	private static final int OTP_EXPIRY_MINUTES = 5;
 	private static final int OTP_RESEND_COOLDOWN_SECONDS = 30;
@@ -417,6 +421,120 @@ public class UserResource {
 			return new ResponseEntity<UserLoginResponse>(response, HttpStatus.BAD_REQUEST);
 		}
 
+	}
+
+	public ResponseEntity<CommonApiResponse> generateForgotPasswordOtp(ForgotPasswordRequestDto request) {
+		LOG.info("Received request for Forgot Password OTP Generation");
+		CommonApiResponse response = new CommonApiResponse();
+
+		if (request == null || request.getEmail() == null || request.getEmail().isBlank()) {
+			response.setResponseMessage("Email is required");
+			response.setSuccess(false);
+			return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+		}
+
+		User user = this.userService.getUserByEmailid(request.getEmail().trim());
+		if (user == null || !ActiveStatus.ACTIVE.value().equalsIgnoreCase(user.getStatus())) {
+			response.setResponseMessage("You are not a registered user of Smart Exam. Please go to the registration page and create an account.");
+			response.setSuccess(false);
+			return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+		}
+
+		String otp = generateOtp();
+		ForgotPasswordSession session = this.forgotPasswordSessionRepository
+				.findByEmailIgnoreCase(request.getEmail().trim())
+				.orElseGet(ForgotPasswordSession::new);
+
+		session.setId(session.getId() != null ? session.getId() : UUID.randomUUID().toString());
+		session.setEmail(request.getEmail().trim());
+		session.setOtpHash(passwordEncoder.encode(otp));
+		session.setExpiryTime(LocalDateTime.now().plusMinutes(OTP_EXPIRY_MINUTES));
+
+		this.forgotPasswordSessionRepository.save(session);
+		this.emailService.sendForgotPasswordOtpEmail(user.getEmailId(), otp);
+
+		response.setResponseMessage("OTP sent successfully to your registered email address.");
+		response.setSuccess(true);
+		return new ResponseEntity<>(response, HttpStatus.OK);
+	}
+
+	public ResponseEntity<CommonApiResponse> verifyForgotPasswordOtp(ResetPasswordRequestDto request) {
+		LOG.info("Received request for Forgot Password OTP Verification");
+		CommonApiResponse response = new CommonApiResponse();
+
+		if (request == null || request.getEmail() == null || request.getOtp() == null) {
+			response.setResponseMessage("Email and OTP are required");
+			response.setSuccess(false);
+			return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+		}
+
+		ForgotPasswordSession session = this.forgotPasswordSessionRepository
+				.findByEmailIgnoreCase(request.getEmail().trim())
+				.orElse(null);
+
+		if (session == null || session.getExpiryTime().isBefore(LocalDateTime.now())) {
+			response.setResponseMessage("OTP expired or invalid session. Please request a new OTP.");
+			response.setSuccess(false);
+			return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+		}
+
+		if (!passwordEncoder.matches(request.getOtp().trim(), session.getOtpHash())) {
+			response.setResponseMessage("Invalid OTP. Please try again.");
+			response.setSuccess(false);
+			return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+		}
+
+		response.setResponseMessage("OTP verified successfully.");
+		response.setSuccess(true);
+		return new ResponseEntity<>(response, HttpStatus.OK);
+	}
+
+	public ResponseEntity<CommonApiResponse> resetPassword(ResetPasswordRequestDto request) {
+		LOG.info("Received request for Password Reset");
+		CommonApiResponse response = new CommonApiResponse();
+
+		if (request == null || request.getEmail() == null || request.getOtp() == null || request.getNewPassword() == null) {
+			response.setResponseMessage("Missing required fields for password reset.");
+			response.setSuccess(false);
+			return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+		}
+
+		ForgotPasswordSession session = this.forgotPasswordSessionRepository
+				.findByEmailIgnoreCase(request.getEmail().trim())
+				.orElse(null);
+
+		if (session == null || session.getExpiryTime().isBefore(LocalDateTime.now())) {
+			response.setResponseMessage("OTP expired. Please request a new OTP.");
+			response.setSuccess(false);
+			return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+		}
+
+		if (!passwordEncoder.matches(request.getOtp().trim(), session.getOtpHash())) {
+			response.setResponseMessage("Invalid OTP. Please try again.");
+			response.setSuccess(false);
+			return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+		}
+
+		User user = this.userService.getUserByEmailid(request.getEmail().trim());
+		if (user == null) {
+			response.setResponseMessage("User not found.");
+			response.setSuccess(false);
+			return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+		}
+
+		if (passwordEncoder.matches(request.getNewPassword(), user.getPassword())) {
+			response.setResponseMessage("current password is not same as previous password ");
+			response.setSuccess(false);
+			return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+		}
+
+		user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+		this.userService.updateUser(user);
+		this.forgotPasswordSessionRepository.delete(session);
+
+		response.setResponseMessage("Password reset successful. You can now login.");
+		response.setSuccess(true);
+		return new ResponseEntity<>(response, HttpStatus.OK);
 	}
 
 	public ResponseEntity<UserResponseDto> getUsersByRole(String role) {
