@@ -384,6 +384,10 @@ public class UserResource {
 					response.setResponseMessage(this.loginSecurityService.getLockMessage(loginSecurity));
 				} else {
 					response.setResponseMessage(this.loginSecurityService.getRemainingAttemptsMessage(loginSecurity));
+					// Send security warning email
+					if (loginSecurity.getAttemptsCount() == 1) {
+						this.emailService.sendLoginSecurityWarningEmail(user.getEmailId());
+					}
 				}
 			} else {
                 response.setResponseMessage("Invalid email or password.");
@@ -535,6 +539,11 @@ public class UserResource {
 		user.setPassword(passwordEncoder.encode(request.getNewPassword()));
 		this.userService.updateUser(user);
 		this.forgotPasswordSessionRepository.delete(session);
+
+		LoginSecurity loginSecurity = this.loginSecurityService.getLoginSecurityForUser(user);
+		if (loginSecurity != null) {
+			this.loginSecurityService.resetLoginSecurity(loginSecurity);
+		}
 
 		response.setResponseMessage("Password reset successful. You can now login.");
 		response.setSuccess(true);

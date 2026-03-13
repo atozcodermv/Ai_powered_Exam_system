@@ -12,22 +12,46 @@ const ForgetPassword = () => {
   const { email, otp } = location.state || {};
 
   const [passwordForm, setPasswordForm] = useState({
+    email: email || "",
+    otp: otp || "",
     newPassword: "",
     confirmPassword: "",
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGeneratingOtp, setIsGeneratingOtp] = useState(false);
 
-  // If brought here without email and otp, warn and redirect
-  useState(() => {
-    if (!email || !otp) {
-       toast.error("Invalid session. Redirecting to login.");
-       setTimeout(() => navigate("/user/login"), 2000);
-    }
-  }, []);
+  // We removed the auto-redirect here to allow users coming from the email link to enter their details.
 
   const handleInput = (e) => {
     setPasswordForm({ ...passwordForm, [e.target.name]: e.target.value });
+  };
+
+  const handleSendOtp = async () => {
+    if (!passwordForm.email.trim()) {
+      toast.error("Please enter an email address.");
+      return;
+    }
+
+    setIsGeneratingOtp(true);
+    try {
+      const response = await fetch(`${url}/user/forgot-password/generate-otp`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: passwordForm.email }),
+      });
+      const data = await response.json();
+
+      if (response.ok && data.success) {
+        toast.success(data.responseMessage || "OTP sent successfully.");
+      } else {
+        toast.error(data.responseMessage || "Failed to generate OTP.");
+      }
+    } catch (err) {
+      toast.error("Server is down or unreachable.");
+    } finally {
+      setIsGeneratingOtp(false);
+    }
   };
 
   const validatePassword = (password) => {
@@ -44,6 +68,7 @@ const ForgetPassword = () => {
     if (!/[0-9]/.test(password)) return "Password must contain at least one numeric digit (0-9).";
     
     // Special character
+    // eslint-disable-next-line no-useless-escape
     if (!/[!@#$%^&*()_+\[\]{};':"\\|,.<>\/?~-]/.test(password)) return "Password must contain at least one special character.";
     
     // Common weak passwords
@@ -64,8 +89,8 @@ const ForgetPassword = () => {
   const handleResetPassword = async (e) => {
     e.preventDefault();
 
-    if (!passwordForm.newPassword || !passwordForm.confirmPassword) {
-      toast.error("Please fill out both fields.");
+    if (!passwordForm.email || !passwordForm.otp || !passwordForm.newPassword || !passwordForm.confirmPassword) {
+      toast.error("Please fill out all fields.");
       return;
     }
 
@@ -87,15 +112,15 @@ const ForgetPassword = () => {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ 
-           email: email, 
-           otp: otp, 
+           email: passwordForm.email, 
+           otp: passwordForm.otp, 
            newPassword: passwordForm.newPassword 
         }),
       });
       const data = await response.json();
 
       if (response.ok && data.success) {
-        toast.success(data.responseMessage);
+        toast.success("Your password has been updated.");
         setTimeout(() => {
           navigate("/user/login");
         }, 2000);
@@ -109,14 +134,7 @@ const ForgetPassword = () => {
     }
   };
 
-  if (!email || !otp) {
-      return (
-         <div className="d-flex justify-content-center mt-5">
-             <h4>Session Expired</h4>
-             <ToastContainer />
-         </div>
-      );
-  }
+
 
   return (
     <div>
@@ -135,8 +153,54 @@ const ForgetPassword = () => {
             <div className="card-body mt-3">
               <form onSubmit={handleResetPassword}>
                 <p style={{ color: "#666", fontSize: "0.9rem", marginBottom: "1.5rem" }}>
-                  Please enter a strong password for <strong>{email}</strong>.
+                  Please enter your email, OTP, and a strong new password.
                 </p>
+
+                {(!email || !otp) && (
+                  <>
+                    <div className="mb-3 text-color">
+                      <label htmlFor="email" className="form-label" style={{ fontWeight: "600" }}>
+                        Email Address
+                      </label>
+                      <div className="input-group">
+                        <input
+                          type="email"
+                          className="form-control"
+                          id="email"
+                          name="email"
+                          onChange={handleInput}
+                          value={passwordForm.email}
+                          placeholder="Enter your email"
+                          autoFocus
+                        />
+                        <button
+                          type="button"
+                          className="btn"
+                          style={{ backgroundColor: "#004a99", color: "white", fontWeight: "600" }}
+                          onClick={handleSendOtp}
+                          disabled={isGeneratingOtp}
+                        >
+                          {isGeneratingOtp ? "Sending..." : "Send OTP"}
+                        </button>
+                      </div>
+                    </div>
+                    <div className="mb-3 text-color">
+                      <label htmlFor="otp" className="form-label" style={{ fontWeight: "600" }}>
+                        6-Digit OTP
+                      </label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        id="otp"
+                        name="otp"
+                        onChange={handleInput}
+                        value={passwordForm.otp}
+                        placeholder="Enter OTP"
+                        maxLength={6}
+                      />
+                    </div>
+                  </>
+                )}
 
                 <div className="mb-3 text-color">
                   <label htmlFor="newPassword" className="form-label" style={{ fontWeight: "600" }}>

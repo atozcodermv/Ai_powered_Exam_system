@@ -178,6 +178,32 @@ public class EmailService {
 
         sendEmail(to, "Password Reset OTP - " + PLATFORM_NAME, body);
     }
+
+    public void sendLoginSecurityWarningEmail(String to) {
+        String body = "<div style='font-family:Arial,sans-serif;color:#222;line-height:1.6; max-width: 600px; margin: auto; border: 1px solid #e0e0e0; border-radius: 10px; overflow: hidden;'>"
+                + "  <div style='background-color: #ffc107; color: #ffffff; padding: 20px; text-align: center;'>"
+                + "    <h2 style='margin: 0; font-size: 22px; color: #333;'>Security Alert: Login Attempt Warning</h2>"
+                + "  </div>"
+                + "  <div style='padding: 30px;'>"
+                + "    <p style='font-size: 16px;'>Hello,</p>"
+                + "    <p>We noticed a login attempt on your Smart Exam account. You currently have only one login attempt remaining before your account may be temporarily locked. If this login attempt was made by you, you can safely ignore this message. However, if you do not recognize this activity, your account may be at risk. We strongly recommend resetting your password immediately to protect your account.</p>"
+                + "    <div style='text-align: center; margin: 30px 0;'>"
+                + "      <a href='http://localhost:3000/user/forgetpassword' style='background-color: #007bff; color: white; padding: 12px 25px; text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 16px;'>Reset Password</a>"
+                + "    </div>"
+                + "    <p>If you continue experiencing issues accessing your account, please contact the Smart Exam administration team for assistance.</p>"
+                + "    <div style='background-color: #f8f9fa; border-left: 4px solid #007bff; padding: 15px; margin: 25px 0;'>"
+                + "      <p style='margin: 0;'><strong>Admin Contact:</strong> Smartexam285@gmail.com</p>"
+                + "    </div>"
+                + "  </div>"
+                + "  <div style='background-color: #f1f3f5; padding: 15px; text-align: center; font-size: 12px; color: #6c757d;'>"
+                + "    <p style='margin: 0;'>&copy; 2026 " + PLATFORM_NAME + ". All rights reserved.</p>"
+                + "    <p style='margin: 5px 0 0 0;'>This is an automated message, please do not reply.</p>"
+                + "  </div>"
+                + "</div>";
+
+        sendEmail(to, "Security Alert: Login Attempt Warning - " + PLATFORM_NAME, body);
+    }
+
     
     public void sendCheatingNotificationEmail(
             String teacherEmail,
