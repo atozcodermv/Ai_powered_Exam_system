@@ -21,6 +21,107 @@ const StudentDescriptiveExamAttempt = () => {
   );
 
   useEffect(() => {
+<<<<<<< HEAD
+=======
+    answersRef.current = answers;
+  }, [answers]);
+
+  const updateAnswer = (questionId, value) => {
+    setAnswers((prev) => ({ ...prev, [questionId]: value }));
+  };
+
+  useEffect(() => {
+    if (!exam?.id) {
+      return;
+    }
+
+    const loadQuestions = async () => {
+      setLoadingQuestions(true);
+      try {
+        const response = await fetch(
+          `${url}/descriptive/question/fetch/exam-wise?examId=${exam.id}&studentId=${student.id}`
+        );
+        const res = await response.json();
+        if (!res.success) {
+          toast.error(res.responseMessage || "Unable to load descriptive questions.");
+          return;
+        }
+
+        setQuestions(res.questions || []);
+      } catch (error) {
+        console.error(error);
+        toast.error("Unable to load descriptive questions right now.");
+      } finally {
+        setLoadingQuestions(false);
+      }
+    };
+
+    loadQuestions();
+  }, [exam?.id, student.id]);
+
+  const submitExam = useCallback(async (automatic = false, violationReason = null) => {
+    if (hasSubmitted.current || !exam) {
+      return;
+    }
+
+    const missingAnswers = questions.some(
+      (question) => !String(answersRef.current[question.id] || "").trim()
+    );
+    if (missingAnswers && !automatic) {
+      toast.error("Answer every descriptive question before submitting.");
+      return;
+    }
+
+    hasSubmitted.current = true;
+    setSubmitting(true);
+
+    try {
+      const response = await fetch(`${url}/descriptive/answer/submit`, {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          examId: exam.id,
+          studentId: student.id,
+          isAutoSubmit: automatic,
+          violationReason: violationReason,
+          answers: questions.map((question) => ({
+            questionId: question.id,
+            answerContent:
+              String(answersRef.current[question.id] || "").trim() || "No response submitted.",
+          })),
+        }),
+      });
+
+      const res = await response.json();
+      if (!res.success) {
+        hasSubmitted.current = false;
+        toast.error(res.responseMessage || "Unable to submit exam.");
+        return;
+      }
+
+      const successMessage = violationReason 
+         ? "Cheating detected: Exam Auto-Submitted." 
+         : (automatic ? "Time is up. Your descriptive exam was submitted automatically." : res.responseMessage);
+
+      toast.success(successMessage);
+      
+      setTimeout(() => {
+        window.location.href = "/exam/student/grade-wise/previous";
+      }, 1500);
+    } catch (error) {
+      hasSubmitted.current = false;
+      console.error(error);
+      toast.error("It seems server is down");
+    } finally {
+      setSubmitting(false);
+    }
+  }, [exam, questions, student.id]);
+
+  useEffect(() => {
+>>>>>>> d84f1d5 (added the module of auto submitted the Exam)
     if (!exam) {
       return undefined;
     }
@@ -30,7 +131,7 @@ const StudentDescriptiveExamAttempt = () => {
         if (previous <= 1) {
           clearInterval(timer);
           if (!hasSubmitted.current) {
-            submitExam(true);
+            submitExam(true, null); // Time up, no cheating
           }
           return 0;
         }
@@ -99,6 +200,22 @@ const StudentDescriptiveExamAttempt = () => {
       setSubmitting(false);
     }
   };
+
+  // Anti-cheating listeners (tab switch, window leave)
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.hidden && !hasSubmitted.current) {
+         console.warn("Tab switch detected. Auto-submitting exam.");
+         submitExam(true, "Tab switch detected");
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [submitExam]);
 
   if (!exam) {
     return <div className="container mt-4">Exam details were not provided.</div>;

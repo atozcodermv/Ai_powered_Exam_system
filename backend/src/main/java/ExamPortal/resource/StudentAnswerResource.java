@@ -44,6 +44,9 @@ public class StudentAnswerResource {
 	@Autowired
 	private EmailService emailService;
 	
+	@Autowired
+	private ExamPortal.dao.ExamCheatingDao examCheatingDao;
+	
 	@Value("${com.examportal.universityName}")
     private String universityName;   // check application. properties file for this
 
@@ -111,10 +114,50 @@ public class StudentAnswerResource {
 			return new ResponseEntity<QuestionsResponseDto>(response, HttpStatus.BAD_REQUEST);
 		}
 
+		// Handle Cheating Logging
+		if (request.isAutoSubmit() && request.getViolationReason() != null && !request.getViolationReason().isEmpty()) {
+		    ExamCheating cheatingLog = new ExamCheating();
+		    cheatingLog.setStudent(student);
+		    cheatingLog.setExam(exam);
+		    
+		    User teacher = exam.getTeacher();
+		    if (teacher == null && exam.getGrade() != null) {
+		        teacher = exam.getGrade().getTeacher();
+		    }
+		    
+		    cheatingLog.setTeacher(teacher);
+		    cheatingLog.setViolationReason(request.getViolationReason());
+		    cheatingLog.setTimestamp(answerSubmittedTime);
+		    examCheatingDao.save(cheatingLog);
+		    
+		    // Send Email to Teacher
+		    if (teacher != null && teacher.getEmailId() != null) {
+		        try {
+		            this.emailService.sendCheatingNotificationEmail(
+		                teacher.getEmailId(),
+		                teacher.getFirstName() + " " + teacher.getLastName(),
+		                student.getFirstName() + " " + student.getLastName(),
+		                String.valueOf(student.getId()),
+		                exam.getName(),
+		                request.getViolationReason(),
+		                DateTimeUtils.getProperDateTimeFormatFromEpochTime(answerSubmittedTime)
+		            );
+		        } catch (Exception e) {
+		            LOG.error("Failed to send cheating notification mail to teacher: " + teacher.getEmailId(), e);
+		        }
+		    }
+		}
+
 		String message = populateStudentExamResultAndMailResultToStudent(questions, exam, student, answerSubmittedTime);
 
 		response.setQuestions(questions);
-		response.setResponseMessage(message);
+		
+		if (request.isAutoSubmit() && request.getViolationReason() != null && !request.getViolationReason().isEmpty()) {
+		    response.setResponseMessage("Exam Auto-Submitted Details Saved due to: " + request.getViolationReason());
+		} else {
+		    response.setResponseMessage(message);
+		}
+		
 		response.setSuccess(true);
 
 		return new ResponseEntity<QuestionsResponseDto>(response, HttpStatus.OK);

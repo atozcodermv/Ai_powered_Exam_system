@@ -3,6 +3,7 @@
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 1.) AI Question Generator and give the explain of this topic in detail
 2.) AI Descriptive Answer Evaluation
 <<<<<<< HEAD
@@ -40,6 +41,9 @@ auth0 login
 >>>>>>> 722e9e9 (profile pic upload feature added)
 4.) user image upload
 5.) broswer swching not allowed in app in test period
+=======
+future use case
+>>>>>>> d84f1d5 (added the module of auto submitted the Exam)
 8.) Face detection if i weant to do this {
 user photo  upload  and send the image to the Gemini API and ask it to analyze the image  tab  swiching is not allowed in app
 }

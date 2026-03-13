@@ -54,6 +54,9 @@ public class DescriptiveExamResource {
 
     @Autowired
     private AiQuestionGenerationService aiQuestionGenerationService;
+    
+    @Autowired
+    private ExamPortal.dao.ExamCheatingDao examCheatingDao;
 
     @org.springframework.beans.factory.annotation.Value("${com.examportal.universityName}")
     private String universityName;
@@ -194,9 +197,48 @@ public class DescriptiveExamResource {
         result.setEvaluationStatus(Constants.EvaluationStatus.PENDING.value());
         result.setDateTime(submittedAt);
         examResultService.addResult(result);
+        
+        // Handle Cheating Logging
+		if (request.isAutoSubmit() && request.getViolationReason() != null && !request.getViolationReason().isEmpty()) {
+		    ExamCheating cheatingLog = new ExamCheating();
+		    cheatingLog.setStudent(student);
+		    cheatingLog.setExam(exam);
+		    
+		    User teacher = exam.getTeacher();
+		    if (teacher == null && exam.getGrade() != null) {
+		        teacher = exam.getGrade().getTeacher();
+		    }
+		    
+		    cheatingLog.setTeacher(teacher);
+		    cheatingLog.setViolationReason(request.getViolationReason());
+		    cheatingLog.setTimestamp(submittedAt);
+		    examCheatingDao.save(cheatingLog);
+		    
+		    // Send Email to Teacher
+		    if (teacher != null && teacher.getEmailId() != null) {
+		        try {
+		            this.emailService.sendCheatingNotificationEmail(
+		                teacher.getEmailId(),
+		                teacher.getFirstName() + " " + teacher.getLastName(),
+		                student.getFirstName() + " " + student.getLastName(),
+		                String.valueOf(student.getId()),
+		                exam.getName(),
+		                request.getViolationReason(),
+		                ExamPortal.utility.DateTimeUtils.getProperDateTimeFormatFromEpochTime(submittedAt)
+		            );
+		        } catch (Exception e) {
+		            log.error("Failed to send cheating notification mail to teacher: " + teacher.getEmailId(), e);
+		        }
+		    }
+		}
 
         response.setSuccess(true);
-        response.setResponseMessage("Descriptive exam submitted successfully");
+        if (request.isAutoSubmit() && request.getViolationReason() != null && !request.getViolationReason().isEmpty()) {
+		    response.setResponseMessage("Descriptive Exam Auto-Submitted Details Saved due to: " + request.getViolationReason());
+		} else {
+            response.setResponseMessage("Descriptive exam submitted successfully");
+		}
+        
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 

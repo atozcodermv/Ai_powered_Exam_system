@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
-import { ToastContainer, toast } from "react-toastify";
-import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 import CountdownTimer from "./CountdownTimer";
 import { config } from '../ConsantsFile/Constants';
 const url = config.url.BASE_URL;
@@ -23,13 +22,9 @@ const StudentExamAttempt = () => {
   };
 
 
-  let navigate = useNavigate();
-
   var questions = exam.questions;
   const student = JSON.parse(sessionStorage.getItem("active-student"));
-  const [timeUp, setTimeUp] = useState(false);
-
-  const student_jwtToken = sessionStorage.getItem("student-jwtToken");
+  const hasSubmitted = useRef(false);
 
   const [answers, setAnswers] = useState({});
 
@@ -41,7 +36,9 @@ const StudentExamAttempt = () => {
   };
 
   const handleSubmit = (e) => {
-    e.preventDefault();
+    if (e) e.preventDefault();
+    if (hasSubmitted.current) return;
+    hasSubmitted.current = true;
 
     // Create an array of question objects with student answers
     const studentResponses = questions.map(
@@ -133,6 +130,64 @@ const StudentExamAttempt = () => {
       });
   };
 
+  const autoSubmitExam = (reason, currentAnswers = answers) => {
+    if (hasSubmitted.current) return;
+    hasSubmitted.current = true;
+    // Create an array of question objects with student answers
+    const studentResponses = questions.map(
+      ({ id, question, options, marks, status }, index) => ({
+        id,
+        question,
+        options,
+        marks,
+        status,
+        answer: currentAnswers[id] !== undefined ? currentAnswers[id] : 4, // 4 means unattempted
+      })
+    );
+
+    console.log("Auto Submitting Responses:", studentResponses);
+
+    fetch(url + "/student/answer/add", {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        examId: exam.id,
+        studentId: student.id,
+        questions: studentResponses,
+        isAutoSubmit: true,
+        violationReason: reason,
+      }),
+    })
+      .then((result) => {
+        result.json().then((res) => {
+          if (res.success) {
+            toast.error(res.responseMessage, {
+              position: "top-center",
+              autoClose: 3000,
+            });
+            setTimeout(() => {
+              window.location.href = "/home";
+            }, 3000);
+          } else {
+             toast.error("Auto Submit Failed: " + res.responseMessage, {
+               position: "top-center",
+               autoClose: 3000,
+             });
+             setTimeout(() => {
+               window.location.href = "/home";
+             }, 3000);
+          }
+        });
+      })
+      .catch((error) => {
+        console.error("Auto-submit error:", error);
+        window.location.href = "/home";
+      });
+  };
+
   useEffect(() => {
     console.log("Updated Exam in Child Component:", exam);
     console.log('End Time starting ', exam.endTime); 
@@ -140,7 +195,25 @@ const StudentExamAttempt = () => {
     handleCalculateTime() ; 
 
     console.log('End time calculated one : '+ calculatedTime); 
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [exam]);
+
+  // Anti-cheating listeners (tab switch, window leave)
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.hidden && !hasSubmitted.current) {
+         console.warn("Tab switch detected. Auto-submitting exam.");
+         autoSubmitExam("Tab switch detected", answers);
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [answers]); // Bind answers so the autoSubmit function captures the latest state
 
 
   return (
@@ -159,9 +232,7 @@ const StudentExamAttempt = () => {
                 {exam.name + " - " + exam.grade.name + " - " + exam.course.name}
               </span>
               
-              {/* <CountdownTimer endTime={exam.endTime} /> */}
-
-              <CountdownTimer endTime={exam.duration} />
+              <CountdownTimer endTime={exam.duration} onComplete={() => autoSubmitExam(null, answers)} />
 
             </h5>
           </div>
@@ -183,7 +254,7 @@ const StudentExamAttempt = () => {
                             </span>
                           </p>
                           {options
-                            .replace(/[\[\]]/g, "")
+                            .replace(/[[\]]/g, "")
                             .split(",")
                             .map((option, optionIndex) => (
                               <div key={optionIndex} className="form-check">

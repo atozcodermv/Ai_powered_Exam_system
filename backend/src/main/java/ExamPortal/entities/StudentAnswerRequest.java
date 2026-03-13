@@ -1,6 +1,6 @@
 package ExamPortal.entities;
 
-
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.util.CollectionUtils;
@@ -18,6 +18,11 @@ public class StudentAnswerRequest {
     private int studentId;
     
     private int examId;
+
+    @JsonProperty("isAutoSubmit")
+    private boolean isAutoSubmit;
+    
+    private String violationReason;
 
 	public static boolean validate(StudentAnswerRequest request) {
         return request.getExamId() != 0 && request.getStudentId() != 0 &&

@@ -178,4 +178,41 @@ public class EmailService {
 
         sendEmail(to, "Password Reset OTP - " + PLATFORM_NAME, body);
     }
+    
+    public void sendCheatingNotificationEmail(
+            String teacherEmail,
+            String teacherName,
+            String studentName,
+            String studentId,
+            String examTitle,
+            String violationReason,
+            String timestamp
+    ) {
+        String safeTeacherName = teacherName == null || teacherName.isBlank() ? "Teacher" : teacherName.trim();
+        String safeStudentName = studentName == null || studentName.isBlank() ? "Unknown Student" : studentName.trim();
+
+        String body = "<div style='font-family:Arial,sans-serif;color:#222;line-height:1.6; max-width: 600px; margin: auto; border: 1px solid #e0e0e0; border-radius: 10px; overflow: hidden;'>"
+                + "  <div style='background-color: #dc3545; color: #ffffff; padding: 20px; text-align: center;'>"
+                + "    <h2 style='margin: 0; font-size: 22px;'>Security Alert: Exam Violation Detected</h2>"
+                + "  </div>"
+                + "  <div style='padding: 30px;'>"
+                + "    <p style='font-size: 16px;'>Dear " + safeTeacherName + ",</p>"
+                + "    <p>This is an automated notification to inform you that a potential cheating violation has been detected during an active exam session.</p>"
+                + "    <div style='background-color: #f8f9fa; border-left: 4px solid #dc3545; padding: 15px; margin: 25px 0;'>"
+                + "      <p style='margin: 0 0 8px 0;'><strong>Student Name:</strong> " + safeStudentName + "</p>"
+                + "      <p style='margin: 0 0 8px 0;'><strong>Student ID:</strong> " + studentId + "</p>"
+                + "      <p style='margin: 0 0 8px 0;'><strong>Exam Title:</strong> " + examTitle + "</p>"
+                + "      <p style='margin: 0 0 8px 0; color: #dc3545;'><strong>Violation Reason:</strong> " + violationReason + "</p>"
+                + "      <p style='margin: 0;'><strong>Time of Incident:</strong> " + timestamp + "</p>"
+                + "    </div>"
+                + "    <p>The student's exam has been automatically submitted to preserve the integrity of the assessment. Please review this incident at your earliest convenience in the admin portal.</p>"
+                + "  </div>"
+                + "  <div style='background-color: #f1f3f5; padding: 15px; text-align: center; font-size: 12px; color: #6c757d;'>"
+                + "    <p style='margin: 0;'>&copy; 2026 " + PLATFORM_NAME + ". All rights reserved.</p>"
+                + "    <p style='margin: 5px 0 0 0;'>This is a high-priority automated security alert.</p>"
+                + "  </div>"
+                + "</div>";
+
+        sendEmail(teacherEmail, "URGENT: Exam Violation Detected - " + examTitle, body);
+    }
 }

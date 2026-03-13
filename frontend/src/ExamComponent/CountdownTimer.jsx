@@ -1,14 +1,23 @@
 import React, { useState, useEffect } from "react";
-  const CountdownTimer = ({ endTime }) => {
+  const CountdownTimer = ({ endTime, onComplete }) => {
     const [timeLeft, setTimeLeft] = useState(endTime * 60);
     console.log('Duration : ', endTime) ; 
     useEffect(() => {
       const timer = setInterval(() => {
-        setTimeLeft(prevTimeLeft => prevTimeLeft - 1);
+        setTimeLeft(prevTimeLeft => {
+          if (prevTimeLeft <= 1) {
+             clearInterval(timer);
+             if (onComplete) {
+                onComplete();
+             }
+             return 0;
+          }
+          return prevTimeLeft - 1;
+        });
       }, 1000);
   
       return () => clearInterval(timer);
-    }, []); // Empty dependency array so the effect runs only once when the component mounts
+    }, [onComplete]); 
   
     const hours = Math.floor(timeLeft / 3600);
     const minutes = Math.floor((timeLeft % 3600) / 60);
