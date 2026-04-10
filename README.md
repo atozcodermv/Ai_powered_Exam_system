@@ -65,6 +65,12 @@ The project is split into two distinct repositories/directories for the frontend
    # Email (Brevo)
    MAIL_USERNAME=your_brevo_email
    MAIL_PASSWORD=your_brevo_smtp_key
+  # AWS Rekognition
+  aws.rekognition.access-key=${AWS_REKOGNITION_ACCESS_KEY}
+  aws.rekognition.secret-key=${AWS_REKOGNITION_SECRET_KEY}
+  aws.rekognition.region=${AWS_REGION}
+
+server.port=${PORT:8080}
    ```
 3. Build and run the backend server:
    ```bash
@@ -95,9 +101,3 @@ The project is split into two distinct repositories/directories for the frontend
 
 ## Author
 This project was created by **Gaurav Verma**.
-
-## Known Issues / Future Improvements
-While the core functionality of the platform is fully operational, some enhancements are planned for future versions:
-1. **Grade UI enhancements:** Improving the Grade UI layout and fixing minor submission buttons behavior.
-2. **Dynamic URL mapping:** Adding a dropdown in the teacher course section to seamlessly select grades and dynamically map the selected value to the URL context.
-3. **Advanced Proctoring:** Implementing a comprehensive Face Detection system for advanced monitoring and highly secure exam proctoring in future updates.
