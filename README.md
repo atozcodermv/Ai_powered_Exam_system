@@ -61,14 +61,14 @@ The project is split into two distinct repositories/directories for the frontend
    CLOUDINARY_NAME=your_cloudinary_name
    CLOUDINARY_API_KEY=your_cloudinary_api_key
    CLOUDINARY_SECRET=your_cloudinary_secret
+   # AWS Rekognition
+   aws.rekognition.access-key=${AWS_REKOGNITION_ACCESS_KEY}
+   aws.rekognition.secret-key=${AWS_REKOGNITION_SECRET_KEY}
+   aws.rekognition.region=${AWS_REGION}
 
    # Email (Brevo)
    MAIL_USERNAME=your_brevo_email
    MAIL_PASSWORD=your_brevo_smtp_key
-  # AWS Rekognition
-  aws.rekognition.access-key=${AWS_REKOGNITION_ACCESS_KEY}
-  aws.rekognition.secret-key=${AWS_REKOGNITION_SECRET_KEY}
-  aws.rekognition.region=${AWS_REGION}
 
 server.port=${PORT:8080}
    ```
